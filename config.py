@@ -6,7 +6,7 @@ load_dotenv()
 
 # --- Anthropic (copy generation) ---
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
-CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-4-6")
+CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-5")
 
 # --- Meta Marketing API ---
 META_ACCESS_TOKEN = os.getenv("META_ACCESS_TOKEN", "")
