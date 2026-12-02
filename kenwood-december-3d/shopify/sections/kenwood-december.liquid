@@ -1,0 +1,648 @@
+{{ 'kenwood-december.css' | asset_url | stylesheet_tag }}
+<div class="{% unless section.settings.show_hud %}kwd-hide-hud{% endunless %}">
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="vignette"></div>
+<div id="scrollBar"></div>
+<div class="hud mono" id="hud" aria-hidden="true">
+  <div class="hud-row"><span>SEC</span><b id="hudSec">00 · HERO</b></div>
+  <div class="hud-row"><span>POS</span><b id="hudPos">+0.00 +0.00 +0.00</b></div>
+  <div class="hud-row"><span>ROT</span><b id="hudRot">+0.0° +0.0° +0.0°</b></div>
+  <div class="hud-row"><span>VEL</span><i class="hud-bar"><i id="hudVel"></i></i></div>
+</div>
+
+<header id="top">
+  <a href="{{ routes.root_url }}" class="brand" aria-label="{{ shop.name | escape }}">
+    <span class="brand-mark">K</span>
+    Kenwood
+  </a>
+  <nav id="nav">
+    <ul>
+      <li><a href="#ofertat">Ofertat</a></li>
+      <li><a href="#kategorite">Kategoritë</a></li>
+      <li><a href="#dhurata">Dhurata</a></li>
+      <li><a href="#transporti">Transporti</a></li>
+      <li><a href="{{ routes.all_products_collection_url }}">{{ section.settings.shop_link_label | escape }}</a></li>
+    </ul>
+  </nav>
+  <a href="{{ routes.cart_url }}" class="btn nav-cta cart-cta">Shporta · <span id="bagCount">{{ cart.item_count }}</span> · <span id="bagTotal">{{ cart.total_price | money_without_trailing_zeros }}</span></a>
+  <button class="menu-btn" aria-label="Hap menunë" aria-expanded="false" id="menuBtn">☰</button>
+</header>
+
+<div class="rail-progress" id="railProgress"></div>
+
+<main>
+  <section class="hero" id="hero" data-scene="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">{{ section.settings.hero_eyebrow | escape }}</div>
+        <h1 class="rv">{{ section.settings.hero_title | escape }}<br><span class="grad">{{ section.settings.hero_title_accent | escape }}</span></h1>
+        <p class="lead rv">{{ section.settings.hero_text | escape }}</p>
+        <div class="hero-actions rv">
+          <a href="#ofertat" class="btn">Shiko ofertat →</a>
+          <a href="#dhurata" class="btn ghost">Udhëzuesi i dhuratave</a>
+        </div>
+        <div class="count-label rv">{{ section.settings.countdown_label | escape }}</div>
+        <div class="count rv" data-count>
+          <div><b data-d>00</b><span>ditë</span></div><div><b data-h>00</b><span>orë</span></div><div><b data-m>00</b><span>min</span></div><div><b data-s>00</b><span>sek</span></div>
+        </div>
+      </div>
+      <div></div>
+    </div>
+    <div class="scroll-hint">Rrëshqit poshtë<span></span></div>
+    <div class="ticker mono">❄ <em id="tick">{{ section.settings.hero_eyebrow | escape }}</em></div>
+  </section>
+
+  <section class="feature" id="dhurata-vitit" data-scene="assemble">
+    {%- liquid
+      assign fp = section.settings.featured_product
+      if fp == blank
+        assign fp = section.settings.collection.products.first
+      endif
+      assign fv = fp.selected_or_first_available_variant
+    -%}
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">{{ section.settings.feature_eyebrow | escape }}</div>
+        <h2 class="rv">{{ section.settings.feature_title | escape }}</h2>
+        <p class="lead rv">{{ section.settings.feature_text | escape }}</p>
+        <ul class="ticks rv">
+          {%- for i in (1..3) -%}
+            {%- capture k -%}feature_point_{{ i }}{%- endcapture -%}
+            {%- if section.settings[k] != blank -%}<li>{{ section.settings[k] | escape }}</li>{%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+      {%- if fp != blank -%}
+      <div class="glass hero-card rv">
+        {%- if fv.compare_at_price > fv.price -%}
+          {%- assign saved = fv.compare_at_price | minus: fv.price -%}
+          {%- assign pc = saved | times: 100.0 | divided_by: fv.compare_at_price | round -%}
+          <span class="save">Kurseni {{ saved | money_without_trailing_zeros }} · −{{ pc }}%</span>
+        {%- endif -%}
+        {%- if fp.featured_image -%}<a class="art" href="{{ fp.url }}">{{ fp.featured_image | image_url: width: 600 | image_tag: loading: 'lazy', alt: fp.title }}</a>{%- endif -%}
+        <div class="product-code mono" style="color:var(--dim);font-size:.8rem">{{ fv.sku | escape }}</div>
+        <h3 style="font-size:1.6rem;font-weight:700"><a href="{{ fp.url }}">{{ fp.title | escape }}</a></h3>
+        {%- if fv.compare_at_price > fv.price -%}<div><span class="old">{{ fv.compare_at_price | money_without_trailing_zeros }}</span></div>{%- endif -%}
+        <div class="new">{{ fv.price | money_without_trailing_zeros }}</div>
+        <button class="btn add" type="button" data-id="{{ fv.id }}" {% unless fv.available %}disabled{% endunless %} style="justify-self:start;margin-top:8px">{% if fv.available %}Shto në shportë →{% else %}{{ section.settings.t_soldout | escape }}{% endif %}</button>
+      </div>
+      {%- endif -%}
+    </div>
+  </section>
+
+  <section class="caps" id="kategorite" data-scene="caps">
+    <div class="wrap">
+      <div class="caps-head">
+        <div>
+          <div class="eyebrow rv">{{ section.settings.caps_eyebrow | escape }}</div>
+          <h2 class="rv">{{ section.settings.caps_title | escape }}</h2>
+        </div>
+        <p class="rv">{{ section.settings.caps_text | escape }}</p>
+      </div>
+      <div class="cap-list" id="capList"></div>
+    </div>
+  </section>
+
+  <section class="featured" id="ofertat" data-scene="orbit">
+    <div class="wrap">
+      <div class="eyebrow rv">{{ section.settings.offers_eyebrow | escape }}</div>
+      <h2 class="rv">{{ section.settings.offers_title | escape }}</h2>
+      <div class="toolbar rv" id="toolbar">
+        <button class="btn ghost on" data-sort="save" type="button">Kursimi më i madh</button>
+        <button class="btn ghost" data-sort="low" type="button">Çmimi më i ulët</button>
+        <button class="btn ghost" data-sort="high" type="button">Çmimi më i lartë</button>
+      </div>
+      <div class="products" id="products"></div>
+      {%- if section.settings.collection != blank -%}<p class="note rv"><a href="{{ section.settings.collection.url }}">{{ section.settings.offers_link_label | escape }} →</a></p>{%- endif -%}
+    </div>
+  </section>
+
+  <section class="savings" id="kursime" data-scene="lattice">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">{{ section.settings.savings_eyebrow | escape }}</div>
+        <h2 class="rv">{{ section.settings.savings_title | escape }}</h2>
+        <div class="bars" id="bars"></div>
+      </div>
+      <div></div>
+    </div>
+  </section>
+
+  <section class="gifts" id="dhurata" data-scene="lattice">
+    <div class="wrap">
+      <div class="eyebrow rv">{{ section.settings.guide_eyebrow | escape }}</div>
+      <h2 class="rv">{{ section.settings.guide_title | escape }}</h2>
+      <div class="guide" id="guide"></div>
+    </div>
+  </section>
+
+  <section class="ship" id="transporti" data-scene="lattice">
+    <div class="wrap">
+      <div class="eyebrow rv">{{ section.settings.ship_eyebrow | escape }}</div>
+      <h2 class="rv">{{ section.settings.ship_title | escape }}</h2>
+      <div class="info">
+        {%- for i in (1..3) -%}
+          {%- capture kb -%}info_{{ i }}_big{%- endcapture -%}{%- capture kt -%}info_{{ i }}_title{%- endcapture -%}{%- capture kx -%}info_{{ i }}_text{%- endcapture -%}
+          <div class="glass rv"><b>{{ section.settings[kb] | escape }}</b><h3>{{ section.settings[kt] | escape }}</h3><p>{{ section.settings[kx] | escape }}</p></div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+
+  <section class="news" id="abonohu" data-scene="core">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">{{ section.settings.news_eyebrow | escape }}</div>
+        <h2 class="rv">{{ section.settings.news_title | escape }}</h2>
+        <p class="lead rv">{{ section.settings.news_text | escape }}</p>
+      </div>
+      {%- form 'customer', id: 'form', class: 'glass newsform rv' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter,dhjetor">
+        <label>Email<input id="f-email" type="email" name="contact[email]" required autocomplete="email" placeholder="emri@shembull.com"></label>
+        <label>Më interesojnë
+          <select id="capSelect" name="contact[note][interes]"><option>Robotë kuzhine</option><option>Blendera</option><option>Grirëse</option><option>Të gjitha ofertat</option></select>
+        </label>
+        <button class="btn" type="submit" style="justify-self:start">Abonohu →</button>
+        {%- if form.posted_successfully? -%}<div class="form-ok show" role="status">{{ section.settings.news_success | escape }}</div>{%- endif -%}
+        {%- if form.errors -%}<div class="form-err show" role="alert">{{ form.errors | default_errors }}</div>{%- endif -%}
+      {%- endform -%}
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> {{ shop.name | escape }} · {{ section.settings.hero_eyebrow | escape }}</span>
+    <span><a href="{{ routes.root_url }}">{{ section.settings.shop_link_label | escape }}</a></span>
+  </div>
+</footer>
+</div>
+<script type="application/json" id="kwd-data">
+{
+  "end": {{ section.settings.end_date | json }},
+  "currency": {{ section.settings.currency_label | json }},
+  "tiers": {"low": {{ section.settings.tier_low | json }}, "high": {{ section.settings.tier_high | json }}},
+  "cart": {"item_count": {{ cart.item_count | json }}, "total_price": {{ cart.total_price | json }}},
+  "t": {
+    "add": {{ section.settings.t_add | json }}, "added": {{ section.settings.t_added | json }},
+    "error": {{ section.settings.t_error | json }}, "soldout": {{ section.settings.t_soldout | json }},
+    "under": "Nën", "over": "Mbi",
+    "tier1": {{ section.settings.tier1_sub | json }}, "tier2": {{ section.settings.tier2_sub | json }}, "tier3": {{ section.settings.tier3_sub | json }}
+  },
+  "caps": [
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'category' -%}
+      {"tag": {{ block.settings.tag | json }}, "group": {{ block.settings.group | json }}, "title": {{ block.settings.title | json }}, "desc": {{ block.settings.text | json }}, "url": {{ block.settings.link | json }}, "items": [{{ block.settings.item_1 | json }}, {{ block.settings.item_2 | json }}, {{ block.settings.item_3 | json }}]}{% unless forloop.last %},{% endunless %}
+      {%- endif -%}
+    {%- endfor -%}
+  ],
+  "products": [
+    {%- for product in section.settings.collection.products limit: section.settings.products_limit -%}
+      {%- assign v = product.selected_or_first_available_variant -%}
+      {"title": {{ product.title | json }}, "sku": {{ v.sku | json }}, "price": {{ v.price | json }}, "compare": {{ v.compare_at_price | default: 0 | json }}, "variant": {{ v.id | json }}, "available": {{ v.available | json }}, "url": {{ product.url | json }}, "type": {{ product.type | json }}, "image": {% if product.featured_image %}{{ product.featured_image | image_url: width: 600 | json }}{% else %}null{% endif %}}{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ]
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/GammaCorrectionShader.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js" defer></script>
+<script src="{{ 'kenwood-december.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Kenwood Dhjetor 3D",
+  "tag": "div",
+  "class": "kwd-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Oferta"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Koleksioni i ofertave",
+      "info": "Produktet me çmim krahasimi (compare-at) shfaqen me ulje."
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "label": "Numri maksimal i produkteve",
+      "min": 4,
+      "max": 48,
+      "step": 4,
+      "default": 24
+    },
+    {
+      "type": "text",
+      "id": "end_date",
+      "label": "Data e mbarimit të ofertës",
+      "default": "2026-12-31T23:59:59+01:00"
+    },
+    {
+      "type": "text",
+      "id": "currency_label",
+      "label": "Monedha",
+      "default": "Lek"
+    },
+    {
+      "type": "text",
+      "id": "shop_link_label",
+      "label": "Lidhja për dyqanin",
+      "default": "Dyqani"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_hud",
+      "label": "Shfaq panelin teknik 3D (HUD)",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Hero"
+    },
+    {
+      "type": "text",
+      "id": "hero_eyebrow",
+      "label": "Mbititull",
+      "default": "Ofertat e Dhjetorit"
+    },
+    {
+      "type": "text",
+      "id": "hero_title",
+      "label": "Titulli",
+      "default": "Dhurata që gatuajnë."
+    },
+    {
+      "type": "text",
+      "id": "hero_title_accent",
+      "label": "Titulli (ngjyrë)",
+      "default": "Deri në −42%."
+    },
+    {
+      "type": "textarea",
+      "id": "hero_text",
+      "label": "Teksti",
+      "default": "Robotë kuzhine, blendera e grirëse Kenwood me çmime dhjetori. Transport në gjithë Shqipërinë, pagesë cash në dorë te korrieri."
+    },
+    {
+      "type": "text",
+      "id": "countdown_label",
+      "label": "Teksti i numëruesit",
+      "default": "Oferta mbaron më 31 dhjetor"
+    },
+    {
+      "type": "header",
+      "content": "Dhurata e vitit"
+    },
+    {
+      "type": "product",
+      "id": "featured_product",
+      "label": "Produkti kryesor",
+      "info": "Bosh = produkti i parë i koleksionit."
+    },
+    {
+      "type": "text",
+      "id": "feature_eyebrow",
+      "label": "Mbititull",
+      "default": "Dhurata e vitit"
+    },
+    {
+      "type": "text",
+      "id": "feature_title",
+      "label": "Titulli",
+      "default": "Robot Chef XL. Ylli i tryezës së festave."
+    },
+    {
+      "type": "textarea",
+      "id": "feature_text",
+      "label": "Teksti",
+      "default": "Tas 6.7 litra për brumëra, ëmbëlsira e gatime për gjithë familjen. Ulja më e madhe e dhjetorit."
+    },
+    {
+      "type": "text",
+      "id": "feature_point_1",
+      "label": "Pika 1",
+      "default": "Tas 6.7 L për receta të mëdha festash"
+    },
+    {
+      "type": "text",
+      "id": "feature_point_2",
+      "label": "Pika 2",
+      "default": "Kursim 25,000 Lek në dhjetor"
+    },
+    {
+      "type": "text",
+      "id": "feature_point_3",
+      "label": "Pika 3",
+      "default": "Edhe Robot Chef 4.6L për Lek 29,000"
+    },
+    {
+      "type": "header",
+      "content": "Kategoritë"
+    },
+    {
+      "type": "text",
+      "id": "caps_eyebrow",
+      "label": "Mbititull",
+      "default": "Kategoritë"
+    },
+    {
+      "type": "text",
+      "id": "caps_title",
+      "label": "Titulli",
+      "default": "Gjashtë mënyra për ta bërë kuzhinën festë."
+    },
+    {
+      "type": "textarea",
+      "id": "caps_text",
+      "label": "Teksti",
+      "default": "Nga robotët e kuzhinës te grirëset e vogla. Rrëshqit nëpër kategori dhe shiko secilën të ndizet."
+    },
+    {
+      "type": "header",
+      "content": "Ofertat"
+    },
+    {
+      "type": "text",
+      "id": "offers_eyebrow",
+      "label": "Mbititull",
+      "default": "Të gjitha ofertat"
+    },
+    {
+      "type": "text",
+      "id": "offers_title",
+      "label": "Titulli",
+      "default": "Çmimet e dhjetorit."
+    },
+    {
+      "type": "text",
+      "id": "offers_link_label",
+      "label": "Lidhja e koleksionit",
+      "default": "Shiko gjithë koleksionin"
+    },
+    {
+      "type": "text",
+      "id": "t_add",
+      "label": "Butoni: shto",
+      "default": "Shto në shportë"
+    },
+    {
+      "type": "text",
+      "id": "t_added",
+      "label": "Butoni: u shtua",
+      "default": "U shtua ✓"
+    },
+    {
+      "type": "text",
+      "id": "t_error",
+      "label": "Butoni: gabim",
+      "default": "Provo përsëri"
+    },
+    {
+      "type": "text",
+      "id": "t_soldout",
+      "label": "Butoni: mbaroi",
+      "default": "Mbaroi"
+    },
+    {
+      "type": "header",
+      "content": "Kursimet"
+    },
+    {
+      "type": "text",
+      "id": "savings_eyebrow",
+      "label": "Mbititull",
+      "default": "Kursimet më të mëdha"
+    },
+    {
+      "type": "text",
+      "id": "savings_title",
+      "label": "Titulli",
+      "default": "Ku kurseni më shumë këtë dhjetor."
+    },
+    {
+      "type": "header",
+      "content": "Udhëzuesi i dhuratave"
+    },
+    {
+      "type": "text",
+      "id": "guide_eyebrow",
+      "label": "Mbititull",
+      "default": "Udhëzuesi i dhuratave"
+    },
+    {
+      "type": "text",
+      "id": "guide_title",
+      "label": "Titulli",
+      "default": "Një dhuratë për çdo buxhet."
+    },
+    {
+      "type": "number",
+      "id": "tier_low",
+      "label": "Kufiri i parë i buxhetit",
+      "default": 5000
+    },
+    {
+      "type": "number",
+      "id": "tier_high",
+      "label": "Kufiri i dytë i buxhetit",
+      "default": 10000
+    },
+    {
+      "type": "text",
+      "id": "tier1_sub",
+      "label": "Nëntitulli 1",
+      "default": "Dhurata të vogla, gëzim i madh"
+    },
+    {
+      "type": "text",
+      "id": "tier2_sub",
+      "label": "Nëntitulli 2",
+      "default": "Për kuzhinierin e familjes"
+    },
+    {
+      "type": "text",
+      "id": "tier3_sub",
+      "label": "Nëntitulli 3",
+      "default": "Dhurata e madhe e vitit"
+    },
+    {
+      "type": "header",
+      "content": "Transporti"
+    },
+    {
+      "type": "text",
+      "id": "ship_eyebrow",
+      "label": "Mbititull",
+      "default": "Porosit pa merak"
+    },
+    {
+      "type": "text",
+      "id": "ship_title",
+      "label": "Titulli",
+      "default": "Dhuratat mbërrijnë para festave."
+    },
+    {
+      "type": "text",
+      "id": "info_1_big",
+      "label": "Karta 1: numri",
+      "default": "200 L"
+    },
+    {
+      "type": "text",
+      "id": "info_1_title",
+      "label": "Karta 1: titulli",
+      "default": "Transport në Tiranë"
+    },
+    {
+      "type": "text",
+      "id": "info_1_text",
+      "label": "Karta 1: teksti",
+      "default": "Rrethet 300 L. Dërgesa në gjithë Shqipërinë."
+    },
+    {
+      "type": "text",
+      "id": "info_2_big",
+      "label": "Karta 2: numri",
+      "default": "Cash"
+    },
+    {
+      "type": "text",
+      "id": "info_2_title",
+      "label": "Karta 2: titulli",
+      "default": "Pagesa në dorë"
+    },
+    {
+      "type": "text",
+      "id": "info_2_text",
+      "label": "Karta 2: teksti",
+      "default": "Paguani te korrieri kur merrni porosinë."
+    },
+    {
+      "type": "text",
+      "id": "info_3_big",
+      "label": "Karta 3: numri",
+      "default": "100%"
+    },
+    {
+      "type": "text",
+      "id": "info_3_title",
+      "label": "Karta 3: titulli",
+      "default": "Suport"
+    },
+    {
+      "type": "text",
+      "id": "info_3_text",
+      "label": "Karta 3: teksti",
+      "default": "Kemi gjithçka që ju nevojitet, para dhe pas blerjes."
+    },
+    {
+      "type": "header",
+      "content": "Newsletter"
+    },
+    {
+      "type": "text",
+      "id": "news_eyebrow",
+      "label": "Mbititull",
+      "default": "Newsletter"
+    },
+    {
+      "type": "text",
+      "id": "news_title",
+      "label": "Titulli",
+      "default": "Merrni ofertat e para."
+    },
+    {
+      "type": "textarea",
+      "id": "news_text",
+      "label": "Teksti",
+      "default": "Ofertat e festave, produktet e reja dhe receta për tryezën e dhjetorit. Pa spam."
+    },
+    {
+      "type": "text",
+      "id": "news_success",
+      "label": "Mesazhi i suksesit",
+      "default": "Faleminderit! U abonuat me sukses."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Kategori",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "tag",
+          "label": "Etiketa e shkurtër (shfaqet e madhe në 3D)",
+          "default": "Robotë"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Titulli",
+          "default": "Robotë kuzhine"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Përshkrimi"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Lidhja"
+        },
+        {
+          "type": "select",
+          "id": "group",
+          "label": "Ngjyra",
+          "default": "protect",
+          "options": [
+            {
+              "value": "protect",
+              "label": "E kuqe"
+            },
+            {
+              "value": "build",
+              "label": "Ari"
+            },
+            {
+              "value": "automate",
+              "label": "E gjelbër"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "item_1",
+          "label": "Etiketa 1"
+        },
+        {
+          "type": "text",
+          "id": "item_2",
+          "label": "Etiketa 2"
+        },
+        {
+          "type": "text",
+          "id": "item_3",
+          "label": "Etiketa 3"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Kenwood Dhjetor 3D"
+    }
+  ]
+}
+{% endschema %}

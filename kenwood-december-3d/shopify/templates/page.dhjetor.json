@@ -1,0 +1,94 @@
+{
+  "layout": "kenwood-landing",
+  "sections": {
+    "main": {
+      "type": "kenwood-december",
+      "blocks": {
+        "cat0": {
+          "type": "category",
+          "settings": {
+            "tag": "Robotë",
+            "group": "protect",
+            "title": "Robotë kuzhine",
+            "text": "Robot Chef dhe Robot Kuzhine për brumëra, ëmbëlsira e gatime të mëdha festash.",
+            "item_1": "Robot Chef XL",
+            "item_2": "Robot Chef 4.6L",
+            "item_3": "Robot Kuzhine KZM35"
+          }
+        },
+        "cat1": {
+          "type": "category",
+          "settings": {
+            "tag": "Blendera",
+            "group": "build",
+            "title": "Blendera & frulatorë",
+            "text": "Blendera me gota, frulatorë dore 2 në 1 dhe 4 në 1, dhe Multipro Go Blend.",
+            "item_1": "Blender dore",
+            "item_2": "Blender me 2 gota",
+            "item_3": "Multipro Go"
+          }
+        },
+        "cat2": {
+          "type": "category",
+          "settings": {
+            "tag": "Grirëse",
+            "group": "automate",
+            "title": "Grirëse",
+            "text": "Grirëse të vogla e të shpejta, me tas qelqi ose me dy tasa, për përgatitje të përditshme.",
+            "item_1": "CHP61",
+            "item_2": "CHP62 qelqi",
+            "item_3": "Me 2 tasa"
+          }
+        },
+        "cat3": {
+          "type": "category",
+          "settings": {
+            "tag": "Rrahëse",
+            "group": "protect",
+            "title": "Rrahëse dore",
+            "text": "Rrahëse dore me ngjyra të gëzuara, për kremra e brumëra të shpejta.",
+            "item_1": "E kuqe",
+            "item_2": "E gjelbër",
+            "item_3": ""
+          }
+        },
+        "cat4": {
+          "type": "category",
+          "settings": {
+            "tag": "Shtrydhëse",
+            "group": "build",
+            "title": "Shtrydhëse slow",
+            "text": "Shtrydhje e ngadaltë për lëngje të freskëta frutash e perimesh.",
+            "item_1": "JMP85",
+            "item_2": "",
+            "item_3": ""
+          }
+        },
+        "cat5": {
+          "type": "category",
+          "settings": {
+            "tag": "Supë",
+            "group": "automate",
+            "title": "Supë & ngrohëse",
+            "text": "Paisja e supës CBL01 dhe ngrohësja SJM490 për ditët e ftohta të dhjetorit.",
+            "item_1": "CBL01",
+            "item_2": "SJM490",
+            "item_3": ""
+          }
+        }
+      },
+      "block_order": [
+        "cat0",
+        "cat1",
+        "cat2",
+        "cat3",
+        "cat4",
+        "cat5"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
