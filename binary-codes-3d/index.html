@@ -29,6 +29,7 @@ a{color:inherit;text-decoration:none}
 .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
   background:radial-gradient(120% 90% at 50% 50%,transparent 45%,rgba(4,9,17,.85) 100%)}
 main,header,footer{position:relative;z-index:2}
+#scrollBar{position:fixed;top:0;left:0;right:0;height:2px;z-index:30;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--protect),var(--build),var(--automate))}
 
 /* ---------- nav ---------- */
 header{position:fixed;top:0;left:0;right:0;z-index:20;padding:18px clamp(16px,4vw,48px);
@@ -192,6 +193,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
 <div class="vignette"></div>
+<div id="scrollBar"></div>
 
 <header id="top">
   <a href="#hero" class="brand" aria-label="Binary Codes home">
@@ -413,7 +415,8 @@ const tick=document.getElementById('tick');
 setInterval(()=>{tick.textContent=Array.from({length:8},()=>Math.random()>.5?1:0).join('')},450);
 
 /* ================= state from scroll ================= */
-const state={assemble:0,cap:-1,mode:'hero',mx:0,my:0};
+const state={assemble:0,cap:-1,mode:'hero',mx:0,my:0,f:0};
+const bar=document.getElementById('scrollBar');
 const capEls=[...document.querySelectorAll('.cap')];
 function onScroll(){
   const y=scrollY,vh=innerHeight;
@@ -424,6 +427,11 @@ function onScroll(){
   // current section
   let cur=0;sections.forEach((s,i)=>{if(s.offsetTop-vh*.5<=y)cur=i});
   state.mode=sections[cur].dataset.scene;
+  // continuous progress: 0 = hero centred, 1 = about centred, ...
+  const mid=y+vh/2,hold=sections.map(s=>{const h=Math.min(s.offsetHeight,vh)/2;return[s.offsetTop+h,s.offsetTop+s.offsetHeight-h]});
+  let f=0;for(let i=0;i<hold.length;i++){if(mid>=hold[i][0])f=i;if(i<hold.length-1&&mid>hold[i][1])f=i+Math.min(1,(mid-hold[i][1])/Math.max(1,hold[i+1][0]-hold[i][1]))}
+  state.f=f;
+  bar.style.transform=`scaleX(${y/Math.max(1,document.documentElement.scrollHeight-vh)})`;
   dots.forEach((d,i)=>d.classList.toggle('on',i===cur));
   // active capability = card closest to viewport centre
   state.cap=-1;let best=1e9;
@@ -447,145 +455,170 @@ onScroll();
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.outputEncoding=THREE.sRGBEncoding;
   const scene=new THREE.Scene();
-  scene.fog=new THREE.FogExp2(0x07101d,.045);
+  scene.fog=new THREE.FogExp2(0x07101d,.04);
   const cam=new THREE.PerspectiveCamera(40,1,.1,200);
   cam.position.set(0,0,14);
 
-  scene.add(new THREE.AmbientLight(0x6f8cb8,.55));
-  const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(5,8,6);scene.add(key);
-  const rim=new THREE.PointLight(0x5ea8ff,2.2,30);rim.position.set(-6,-3,4);scene.add(rim);
-  const rim2=new THREE.PointLight(0x34d399,1.2,30);rim2.position.set(6,-4,-4);scene.add(rim2);
+  scene.add(new THREE.AmbientLight(0x7f9cc8,.6));
+  const key=new THREE.DirectionalLight(0xffffff,1.15);key.position.set(5,8,6);scene.add(key);
+  const rim=new THREE.PointLight(0x5ea8ff,2.4,40);rim.position.set(-6,-3,5);scene.add(rim);
+  const rim2=new THREE.PointLight(0x34d399,1.4,40);rim2.position.set(6,-4,-3);scene.add(rim2);
+  const rim3=new THREE.PointLight(0xa78bfa,1.2,40);rim3.position.set(0,6,2);scene.add(rim3);
 
   const root=new THREE.Group();scene.add(root);
-  const core=new THREE.Group();root.add(core);
 
-  // --- six capability modules ---
-  const S=1.5,G=.08; // module size + gap
-  // assembled = 3 x 2 x 1 slab, folded into a compact block (2 rows, 3 cols)
-  const target=[];for(let r=0;r<2;r++)for(let c=0;c<3;c++)target.push(new THREE.Vector3((c-1)*(S+G),(.5-r)*(S+G),0));
-  const scatter=[[-4.2,2.4,-1.5],[3.8,2.9,-2.5],[-3.4,-2.6,1],[4.4,-1.8,.5],[-.6,3.6,-3],[.9,-3.4,-1.2]].map(a=>new THREE.Vector3(...a));
-  const mods=[];
-  const boxG=new THREE.BoxGeometry(S,S,S,1,1,1);
-  const edgeG=new THREE.EdgesGeometry(boxG);
-  const innerG=new THREE.BoxGeometry(S*.42,S*.42,S*.42);
-  CAPS.forEach((c,i)=>{
-    const col=new THREE.Color(GC[c.group]);
+  /* ---------- rnd helpers ---------- */
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const C={protect:new THREE.Color(0x38bdf8),build:new THREE.Color(0xa78bfa),automate:new THREE.Color(0x34d399),accent:new THREE.Color(0x5ea8ff),dim:new THREE.Color(0x2a4266),white:new THREE.Color(0xdbeafe)};
+  const GROUPS=['protect','protect','build','build','automate','automate'];
+
+  /* ---------- formations: one per section ---------- */
+  const N=729;
+  const F=[]; // each: {pos:[V], col:(i,ctx)=>Color, scale:number}
+  // 0 HERO — exploded cloud of pieces
+  F.push({pos:Array.from({length:N},(_,i)=>{const r=2.2+rnd()*3.2,th=rnd()*6.283,ph=Math.acos(2*rnd()-1);return V(r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph)*.8,r*Math.sin(ph)*Math.sin(th))}),
+    col:i=>[C.protect,C.build,C.automate][i%3],scale:.95});
+  // 1 ABOUT — everything locks into one solid core (9x9x9)
+  F.push({pos:Array.from({length:N},(_,i)=>V((i%9-4)*.3,(Math.floor(i/9)%9-4)*.3,(Math.floor(i/81)-4)*.3)),
+    col:i=>{const y=Math.floor(i/9)%9/8;return y<.5?C.protect.clone().lerp(C.build,y*2):C.build.clone().lerp(C.automate,(y-.5)*2)},scale:1});
+  // 2 CAPABILITIES — six modules (one per capability)
+  F.push({pos:Array.from({length:N},(_,i)=>{const c=i%6,j=Math.floor(i/6);return V(((c%3)-1)*1.55+(j%5-2)*.2,(c<3?.8:-.8)+(Math.floor(j/5)%5-2)*.2,(Math.floor(j/25)-2)*.2)}),
+    col:(i,ctx)=>{const c=i%6;const base=C[GROUPS[c]];if(ctx.cap<0)return base;return c===ctx.cap?C.white.clone().lerp(base,.35):base.clone().lerp(C.dim,.7)},scale:.85,cluster:i=>i%6});
+  // 3 PRINCIPLES — double helix running across the page
+  F.push({pos:Array.from({length:N},(_,i)=>{const t=i/N,s=i%2,a=t*Math.PI*10+s*Math.PI;let p=V((t-.5)*11,Math.cos(a)*1.3,Math.sin(a)*1.3);if(i%9===0){const k=rnd();p=V((t-.5)*11,Math.cos(a)*1.3*(1-2*k),Math.sin(a)*1.3*(1-2*k))}return p}),
+    col:i=>i%9===0?C.dim:(i%2?C.protect:C.build),scale:.7});
+  // 4 DELIVERY — five nodes (Discover → Operate) on a line
+  F.push({pos:Array.from({length:N},(_,i)=>{const k=i%5,j=Math.floor(i/5),m=146;if(j>130){const fr=(j-130)/16;return V(k<4?-4.4+(k+fr)*2.2:-4.4+fr*8.8,0,0)}const y=1-2*(j+.5)/m,r=Math.sqrt(1-y*y),a=j*2.39996;return V((k-2)*2.2+Math.cos(a)*r*.75,y*.75,Math.sin(a)*r*.75)}),
+    col:i=>{const k=(i%5)/4;return k<.5?C.protect.clone().lerp(C.build,k*2):C.build.clone().lerp(C.automate,(k-.5)*2)},scale:.62});
+  // 5 PROJECTS — torus orbit
+  F.push({pos:Array.from({length:N},(_,i)=>{const u=(i%27)/27*6.283,v=Math.floor(i/27)/27*6.283,R=2.7,r=.55;return V((R+r*Math.cos(v))*Math.cos(u),r*Math.sin(v),(R+r*Math.cos(v))*Math.sin(u))}),
+    col:i=>{const u=(i%27)/27;return u<.5?C.protect.clone().lerp(C.build,u*2):C.build.clone().lerp(C.automate,(u-.5)*2)},scale:.75});
+  // 6 CONTACT — the Binary Codes 3×3 mark
+  F.push({pos:Array.from({length:N},(_,i)=>{const tile=Math.floor(i/81),l=i%81;return V(((tile%3)-1)*1.55+((l%9)-4)*.15,(1-Math.floor(tile/3))*1.55+(4-Math.floor(l/9))*.15,(rnd()-.5)*.05)}),
+    col:i=>{const t=Math.floor(i/81);return t===0?C.protect:t===4?C.build:t===8?C.automate:(t%2?C.dim:C.accent)},scale:.9});
+
+  // per-section placement of the whole formation (desktop / mobile)
+  const mobile=()=>innerWidth<980;
+  const L=[
+    ()=>mobile()?{x:0,y:-3.4,z:-3,s:.6,ry:0,rx:.2}:{x:3.8,y:-.1,z:-1,s:.85,ry:.3,rx:.25},
+    ()=>mobile()?{x:0,y:3.4,z:-5,s:.6,ry:.8,rx:.5}:{x:-.4,y:2.3,z:-5,s:.95,ry:.8,rx:.55},
+    ()=>mobile()?{x:0,y:3.4,z:-5,s:.5,ry:-.2,rx:.12}:{x:3.4,y:.3,z:0,s:.95,ry:-.32,rx:.12},
+    ()=>mobile()?{x:0,y:0,z:-6,s:.6,ry:0,rx:0}:{x:0,y:.6,z:-7,s:.9,ry:0,rx:0},
+    ()=>mobile()?{x:0,y:3,z:-7,s:.55,ry:0,rx:.3}:{x:.6,y:.9,z:-9,s:.85,ry:0,rx:.3},
+    ()=>mobile()?{x:0,y:3.2,z:-7,s:.6,ry:0,rx:.9}:{x:0,y:2.7,z:-7,s:1,ry:0,rx:.95},
+    ()=>mobile()?{x:0,y:3.6,z:-8,s:.6,ry:0,rx:0}:{x:4.2,y:.2,z:-5,s:.95,ry:-.35,rx:0},
+  ];
+
+  /* ---------- the pieces (instanced) ---------- */
+  const pieceG=new THREE.BoxGeometry(.2,.2,.2);
+  const pieceM=new THREE.MeshStandardMaterial({roughness:.35,metalness:.45,emissive:0x0b1a30,emissiveIntensity:1});
+  const pieces=new THREE.InstancedMesh(pieceG,pieceM,N);
+  pieces.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  root.add(pieces);
+  // a few large frames that outline the pieces' current shape
+  const P=Array.from({length:N},()=>({d:rnd(),arc:V(rnd()-.5,rnd()-.5,rnd()-.5).normalize().multiplyScalar(1+rnd()*2.2),rot:V(rnd()*6,rnd()*6,rnd()*6),spin:V(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(4),sz:.6+rnd()*.8}));
+  const dummy=new THREE.Object3D(),pa=new THREE.Vector3(),colA=new THREE.Color(),colB=new THREE.Color();
+  for(let i=0;i<N;i++)pieces.setColorAt(i,F[0].col(i,state));
+
+  /* ---------- big floating shapes (scroll parallax) ---------- */
+  const shapes=[];
+  function addShape(geo,opts){
     const g=new THREE.Group();
-    const shell=new THREE.Mesh(boxG,new THREE.MeshPhysicalMaterial({color:0x0e1d33,metalness:.2,roughness:.18,transparent:true,opacity:.55,clearcoat:1,clearcoatRoughness:.2,emissive:col,emissiveIntensity:.04}));
-    const edges=new THREE.LineSegments(edgeG,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.75}));
-    const inner=new THREE.Mesh(innerG,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.6,roughness:.4,metalness:.3}));
-    inner.rotation.set(.6,.8,0);
-    g.add(shell,edges,inner);
-    g.position.copy(scatter[i]);
-    g.rotation.set(Math.random()*2,Math.random()*2,0);
-    g.userData={i,shell,edges,inner,col,spin:new THREE.Vector3(Math.random()-.5,Math.random()-.5,0).multiplyScalar(.6),glow:0};
-    core.add(g);mods.push(g);
-  });
+    const solid=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({color:0x0e1d33,metalness:.3,roughness:.15,clearcoat:1,transparent:true,opacity:opts.solid??.35,emissive:opts.c,emissiveIntensity:.08}));
+    const wire=new THREE.LineSegments(new THREE.EdgesGeometry(geo,opts.th||1),new THREE.LineBasicMaterial({color:opts.c,transparent:true,opacity:.55}));
+    g.add(solid,wire);g.userData=opts;scene.add(g);shapes.push(g);
+  }
+  const big=innerWidth<700?.7:1;
+  addShape(new THREE.IcosahedronGeometry(1.3*big,0),{c:0x38bdf8,x:-7.5,y:1,z:-6,k:1.0,rs:1});
+  addShape(new THREE.TorusKnotGeometry(.9*big,.26*big,120,14),{c:0xa78bfa,x:7.8,y:-5,z:-8,k:1.3,rs:-.8,solid:.25,th:20});
+  addShape(new THREE.OctahedronGeometry(1.1*big,0),{c:0x34d399,x:-6.5,y:-9,z:-4,k:.8,rs:1.2});
+  addShape(new THREE.DodecahedronGeometry(1.2*big,0),{c:0x5ea8ff,x:7,y:-14,z:-7,k:1.1,rs:-1});
+  addShape(new THREE.TorusGeometry(1.1*big,.18*big,16,60),{c:0x38bdf8,x:-8,y:-19,z:-9,k:1.4,rs:.9,th:30});
+  addShape(new THREE.TetrahedronGeometry(1.2*big,0),{c:0xa78bfa,x:6.5,y:-23,z:-5,k:.9,rs:1.3});
+  addShape(new THREE.ConeGeometry(.9*big,1.8*big,6),{c:0x34d399,x:-7,y:-28,z:-6,k:1.2,rs:-1.1});
+  addShape(new THREE.CylinderGeometry(.8*big,.8*big,1.6*big,6),{c:0x5ea8ff,x:7.5,y:-33,z:-8,k:1,rs:.8});
 
-  // connection lines between modules (data links)
-  const linkPairs=[[0,1],[1,2],[3,4],[4,5],[0,3],[1,4],[2,5],[0,4],[2,4]];
-  const linkGeo=new THREE.BufferGeometry();
-  const linkPos=new Float32Array(linkPairs.length*6);
-  linkGeo.setAttribute('position',new THREE.BufferAttribute(linkPos,3));
-  const links=new THREE.LineSegments(linkGeo,new THREE.LineBasicMaterial({color:0x5ea8ff,transparent:true,opacity:.25}));
-  core.add(links);
-
-  // pulses travelling along links
-  const pulseG=new THREE.SphereGeometry(.05,8,8);
-  const pulses=linkPairs.map((p,k)=>{const m=new THREE.Mesh(pulseG,new THREE.MeshBasicMaterial({color:0xbfe1ff}));m.userData={p,t:Math.random(),s:.25+Math.random()*.35};core.add(m);return m});
-
-  // orbit ring
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(4.6,.008,6,180),new THREE.MeshBasicMaterial({color:0x5ea8ff,transparent:true,opacity:.35}));
+  // orbit rings
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(4.6,.008,6,200),new THREE.MeshBasicMaterial({color:0x5ea8ff,transparent:true,opacity:.3}));
   ring.rotation.x=Math.PI/2.3;root.add(ring);
-  const ring2=new THREE.Mesh(new THREE.TorusGeometry(5.4,.005,6,180),new THREE.MeshBasicMaterial({color:0xa78bfa,transparent:true,opacity:.2}));
+  const ring2=new THREE.Mesh(new THREE.TorusGeometry(5.4,.005,6,200),new THREE.MeshBasicMaterial({color:0xa78bfa,transparent:true,opacity:.18}));
   ring2.rotation.set(Math.PI/1.8,.4,0);root.add(ring2);
 
-  // binary particle field: two point clouds textured "0" and "1"
-  function glyph(ch){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.font='600 46px JetBrains Mono, monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,32,34);const t=new THREE.CanvasTexture(c);return t}
+  // binary particle field
+  function glyph(ch){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.font='600 46px JetBrains Mono, monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,32,34);return new THREE.CanvasTexture(c)}
   const fields=[];
   ['0','1'].forEach((ch,k)=>{
-    const N=innerWidth<700?260:520,pos=new Float32Array(N*3);
-    for(let i=0;i<N;i++){const r=7+Math.random()*16,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);pos[i*3]=r*Math.sin(ph)*Math.cos(th);pos[i*3+1]=r*Math.sin(ph)*Math.sin(th)*.7;pos[i*3+2]=r*Math.cos(ph)-6}
+    const n=innerWidth<700?240:480,pos=new Float32Array(n*3);
+    for(let i=0;i<n;i++){const r=8+rnd()*16,th=rnd()*6.283,ph=Math.acos(2*rnd()-1);pos[i*3]=r*Math.sin(ph)*Math.cos(th);pos[i*3+1]=r*Math.sin(ph)*Math.sin(th)*.8;pos[i*3+2]=r*Math.cos(ph)-8}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
-    const m=new THREE.PointsMaterial({size:.32,map:glyph(ch),transparent:true,opacity:.45,depthWrite:false,color:k?0x7cc4ff:0x8fa3c4,blending:THREE.AdditiveBlending});
-    const p=new THREE.Points(g,m);scene.add(p);fields.push(p);
+    const p=new THREE.Points(g,new THREE.PointsMaterial({size:.32,map:glyph(ch),transparent:true,opacity:.42,depthWrite:false,color:k?0x7cc4ff:0x8fa3c4,blending:THREE.AdditiveBlending}));
+    scene.add(p);fields.push(p);
   });
 
-  // ground grid (lattice)
-  const grid=new THREE.GridHelper(60,60,0x1d3a63,0x12243f);
-  grid.position.y=-4.2;grid.material.transparent=true;grid.material.opacity=.0;scene.add(grid);
+  // ground lattice that scrolls with the page
+  const grid=new THREE.GridHelper(80,80,0x1d3a63,0x12243f);
+  grid.position.y=-4.5;grid.material.transparent=true;grid.material.opacity=.3;scene.add(grid);
 
   function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   addEventListener('resize',resize);resize();
 
-  const tmp=new THREE.Vector3(),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const lerp=(a,b,t)=>a+(b-a)*t;
-  // per-scene camera/root placement (x offset keeps 3D clear of copy)
-  const mobile=()=>innerWidth<980;
-  const SC={
-    hero:    ()=>({x:mobile()?0:3.9,y:mobile()?-3.4:-.2,z:mobile()?-3:-1.5,s:mobile()?.55:.78,ry:.0,grid:0}),
-    assemble:()=>({x:mobile()?0:-.6,y:mobile()?3.2:2.6,z:mobile()?-4:-6,s:mobile()?.55:.9,ry:.0,grid:.15}),
-    caps:    ()=>({x:mobile()?0:3.4,y:mobile()?3.2:.5,z:mobile()?-4:0,s:mobile()?.5:.95,ry:0,grid:.25}),
-    lattice: ()=>({x:0,y:3.2,z:-4,s:.85,ry:0,grid:.55}),
-    orbit:   ()=>({x:0,y:-.4,z:-6,s:.9,ry:0,grid:.35}),
-    core:    ()=>({x:0,y:mobile()?3.6:3.4,z:-9,s:.8,ry:0,grid:.2}),
-  };
-  const cur={x:3.9,y:-.2,z:-1.5,s:.78,grid:0};
-  let t0=performance.now(),spinY=0;
+  let t0=performance.now(),sf=state.f,glow=new Float32Array(6);
 
   function frame(now){
     const dt=Math.min(.05,(now-t0)/1000);t0=now;const t=now/1000;
-    const a=ease(state.assemble);
-    const tgt=SC[state.mode]?SC[state.mode]():SC.hero();
-    const k=1-Math.pow(.02,dt);
-    cur.x=lerp(cur.x,tgt.x,k);cur.y=lerp(cur.y,tgt.y,k);cur.z=lerp(cur.z,tgt.z,k);cur.s=lerp(cur.s,tgt.s,k);cur.grid=lerp(cur.grid,tgt.grid,k);
-    root.position.set(cur.x,cur.y,cur.z);root.scale.setScalar(cur.s);
-    grid.material.opacity=cur.grid;grid.position.z=(t*.6)%1;
+    // smoothed scroll position in "section units" — everything below is driven by it
+    sf=lerp(sf,state.f,1-Math.pow(.004,dt));
+    const k0=clamp(Math.floor(sf),0,F.length-1),k1=clamp(k0+1,0,F.length-1),fr=clamp(sf-k0);
+    const A=F[k0],B=F[k1];
+    // whole-group placement, plus a twist that only exists mid-transition
+    const la=L[k0](),lb=L[k1](),ef=ease(fr),tw=Math.sin(fr*Math.PI);
+    root.position.set(lerp(la.x,lb.x,ef),lerp(la.y,lb.y,ef),lerp(la.z,lb.z,ef));
+    root.scale.setScalar(lerp(la.s,lb.s,ef)*(1+tw*.08));
+    const idle=k0===0&&fr<.3?t*.12:0;
+    root.rotation.y=lerp(la.ry,lb.ry,ef)+tw*.9+state.mx*.3+(reduce?0:idle);
+    root.rotation.x=lerp(la.rx,lb.rx,ef)+tw*.25+state.my*.15;
+    // per-capability glow
+    for(let c=0;c<6;c++)glow[c]=lerp(glow[c],state.cap===c?1:0,1-Math.pow(.01,dt));
 
-    // core rotation: free spin when scattered, calm showcase when assembled, faces active module in caps
-    spinY+=dt*(reduce?.04:lerp(.25,.12,a));
-    let ry=spinY,rx=lerp(.25,.35,a);
-    if(state.mode==='caps'&&state.cap>=0){ry=lerp(core.rotation.y,-.35+((state.cap%3)-1)*.25,k*2);rx=lerp(core.rotation.x,.15,k*2);spinY=core.rotation.y}
-    else if(state.mode==='orbit'){ry=spinY*2}
-    core.rotation.y=ry;core.rotation.x=lerp(core.rotation.x,rx+state.my*.15,k);
-    root.rotation.y=lerp(root.rotation.y,state.mx*.25,k);
+    for(let i=0;i<N;i++){
+      const p=P[i];
+      // each piece leaves at its own moment → pieces stream between shapes
+      const ti=ease(clamp((fr-p.d*.4)/.6));
+      const fly=Math.sin(ti*Math.PI);
+      pa.copy(A.pos[i]).lerp(B.pos[i],ti).addScaledVector(p.arc,fly*1.6);
+      // gentle breathing at rest
+      if(!reduce){pa.y+=Math.sin(t*1.3+i*.37)*.025;if(k0===0&&ti<.5)pa.addScaledVector(p.arc,Math.sin(t*.6+i)*.12*(1-ti*2))}
+      // capability module pop-out
+      if(k0===2||k1===2){const w=k0===2?1-ti:ti;const c=i%6;if(glow[c]>.01)pa.z+=glow[c]*.8*w}
+      dummy.position.copy(pa);
+      const loose=(k0===0?1-ti:0)+fly;
+      dummy.rotation.set(p.rot.x*loose+(reduce?0:t*p.spin.x*.15*loose),p.rot.y*loose+(reduce?0:t*p.spin.y*.15*loose),p.rot.z*loose);
+      const sa=A.scale*(k0===0?p.sz:1),sb=B.scale*(k1===0?p.sz:1);
+      dummy.scale.setScalar(lerp(sa,sb,ti)*(1-fly*.35));
+      dummy.updateMatrix();pieces.setMatrixAt(i,dummy.matrix);
+      colA.copy(A.col(i,state));colB.copy(B.col(i,state));colA.lerp(colB,ti);
+      pieces.setColorAt(i,colA);
+    }
+    pieces.instanceMatrix.needsUpdate=true;pieces.instanceColor.needsUpdate=true;
 
-    const explode=state.mode==='orbit'?1:state.mode==='lattice'?.35:0;
-    mods.forEach((m,i)=>{
-      const u=m.userData;
-      // position: scatter → target, plus explode-out for some scenes
-      tmp.copy(scatter[i]).lerp(target[i],a);
-      if(explode){const ang=i/6*Math.PI*2+t*.25;tmp.lerp(new THREE.Vector3(Math.cos(ang)*4.2,Math.sin(ang*2)*.6,Math.sin(ang)*4.2),explode*.85)}
-      tmp.y+=Math.sin(t*1.2+i)*.12*(1-a*.7);
-      m.position.lerp(tmp,k*1.4);
-      // rotation: tumbling when scattered, aligned when assembled
-      const tumble=(1-a)*(reduce?0:1);
-      m.rotation.x=lerp(m.rotation.x,0,a*k*2)+u.spin.x*dt*tumble;
-      m.rotation.y=lerp(m.rotation.y,0,a*k*2)+u.spin.y*dt*tumble;
-      // highlight
-      const on=state.cap===i?1:0;
-      u.glow=lerp(u.glow,on,k*1.5);
-      const dim=state.cap>=0&&!on?.35:1;
-      u.shell.material.emissiveIntensity=.04+u.glow*.35;
-      u.edges.material.opacity=(.35+u.glow*.65)*dim+.15;
-      u.inner.material.emissiveIntensity=(.5+u.glow*1.6)*dim;
-      u.inner.rotation.x+=dt*(.4+u.glow*1.5);u.inner.rotation.y+=dt*(.5+u.glow*1.5);
-      const sc=1+u.glow*.12;m.scale.setScalar(lerp(m.scale.x,sc,k*2));
-      // push active module forward
-      if(on)m.position.z=lerp(m.position.z,tmp.z+.9,k*2);
+    // big shapes: parallax + spin tied to scroll position
+    const sy=scrollY/innerHeight;
+    shapes.forEach(g=>{const o=g.userData;
+      let y=o.y+sy*5*o.k;y=((y+20)%40+40)%40-20;
+      g.position.set(o.x*(mobile()?.7:1)+state.mx*.4,y,o.z);
+      g.rotation.set(sy*.9*o.rs+t*.05,sy*1.2*o.rs+t*.08,sy*.4*o.rs);
     });
+    ring.rotation.z=sy*.8+t*.05;ring2.rotation.z=-sy*.6-t*.04;
+    ring.material.opacity=.12+tw*.25;
+    fields.forEach((f,i)=>{f.rotation.y=sy*(i?.25:-.18)+t*.01;f.position.y=sy*(i?1.4:.9)});
+    grid.position.z=(sy*4)%1;grid.material.opacity=.12+clamp(sf-1.5,0,1)*.3;
 
-    linkPairs.forEach(([p,q],j)=>{const A=mods[p].position,B=mods[q].position;linkPos.set([A.x,A.y,A.z,B.x,B.y,B.z],j*6)});
-    linkGeo.attributes.position.needsUpdate=true;
-    links.material.opacity=.12+a*.3;
-    pulses.forEach(pm=>{const d=pm.userData;d.t=(d.t+dt*d.s*(reduce?.2:1))%1;pm.position.lerpVectors(mods[d.p[0]].position,mods[d.p[1]].position,d.t);pm.visible=a>.3});
-
-    ring.rotation.z+=dt*.15;ring2.rotation.z-=dt*.1;
-    ring.material.opacity=.15+a*.25;
-    fields.forEach((f,i)=>{f.rotation.y+=dt*(i?.012:-.008);f.position.y=-(scrollY*.0016)*(i?1.2:.8)});
-
-    cam.position.x=lerp(cam.position.x,state.mx*.6,k*.6);
-    cam.position.y=lerp(cam.position.y,-state.my*.4,k*.6);
+    cam.position.x=lerp(cam.position.x,state.mx*.6,.05);
+    cam.position.y=lerp(cam.position.y,-state.my*.4,.05);
     cam.lookAt(0,0,0);
     renderer.render(scene,cam);
     requestAnimationFrame(frame);
