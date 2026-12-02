@@ -42,13 +42,33 @@ header.scrolled{background:rgba(7,16,29,.72);backdrop-filter:blur(14px);border-b
 .brand-mark i:nth-child(1){background:var(--protect)}.brand-mark i:nth-child(5){background:var(--build)}.brand-mark i:nth-child(9){background:var(--automate)}
 nav ul{display:flex;gap:30px;list-style:none;font-size:.88rem;color:var(--muted);font-weight:500}
 nav a:hover{color:var(--text)}
+.btn,.menu-btn{--rx:0deg;--ry:0deg;--lift:0px;--edge:6px;--px:50%;--py:50%;--edge-c:#2c5fb3;--glow:rgba(94,168,255,.55);
+  position:relative;isolation:isolate;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+  transform:perspective(700px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(calc(var(--lift) * -1));
+  box-shadow:0 var(--edge) 0 var(--edge-c),0 calc(var(--edge) + 10px) 26px -8px var(--glow),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s cubic-bezier(.2,.8,.2,1),background .3s,border-color .3s}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:999px;font-weight:600;font-size:.9rem;
-  background:linear-gradient(135deg,#5ea8ff,#7c8cff);color:#061020;box-shadow:0 10px 30px -10px rgba(94,168,255,.7);transition:transform .2s,box-shadow .2s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 16px 40px -12px rgba(94,168,255,.9)}
-.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none}
-.btn.ghost:hover{border-color:rgba(148,190,255,.4)}
+  background:linear-gradient(135deg,#6fb3ff,#7c8cff);color:#061020;border:0;overflow:hidden}
+.menu-btn{overflow:hidden}
+.btn::before,.menu-btn::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(120px circle at var(--px) var(--py),rgba(255,255,255,.55),transparent 60%);opacity:0;transition:opacity .25s;mix-blend-mode:soft-light}
+.btn:hover,.menu-btn:hover{--lift:3px;--edge:9px}
+.btn:hover::before,.menu-btn:hover::before{opacity:1}
+.btn.pressed,.menu-btn.pressed,.btn:active,.menu-btn:active{--lift:-5px;--edge:1px;transition-duration:.06s}
+.btn:focus-visible,.menu-btn:focus-visible{outline:2px solid #bfe1ff;outline-offset:4px}
+.btn.ghost{background:linear-gradient(180deg,rgba(22,40,68,.9),rgba(12,24,44,.9));color:var(--text);border:1px solid rgba(148,190,255,.25);
+  --edge-c:#0a1a30;--glow:rgba(0,0,0,.5);backdrop-filter:blur(8px)}
+.btn.ghost:hover{border-color:rgba(148,190,255,.5)}
+.btn:disabled{opacity:.6;cursor:default;--lift:-5px;--edge:1px}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(0);width:12px;height:12px;
+  border:2px solid rgba(255,255,255,.9);animation:ripple .65s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(14);opacity:0}}
+.shard{position:fixed;z-index:50;pointer-events:none;width:9px;height:9px;border-radius:2px;transform-style:preserve-3d;
+  animation:shard .9s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes shard{0%{transform:translate(-50%,-50%) perspective(400px) translate3d(0,0,0) rotate3d(1,1,0,0deg) scale(1);opacity:1}
+  100%{transform:translate(-50%,-50%) perspective(400px) translate3d(var(--dx),var(--dy),var(--dz)) rotate3d(var(--ax),var(--ay),.3,var(--rot)) scale(.2);opacity:0}}
 .nav-cta{padding:10px 18px}
-.menu-btn{display:none;background:none;border:1px solid var(--line);color:var(--text);border-radius:10px;width:42px;height:42px;font-size:1.1rem}
+.menu-btn{display:none;background:linear-gradient(180deg,rgba(22,40,68,.95),rgba(12,24,44,.95));border:1px solid rgba(148,190,255,.25);color:var(--text);border-radius:12px;width:44px;height:44px;font-size:1.1rem;--edge-c:#0a1a30;--glow:rgba(0,0,0,.5)}
 
 /* ---------- layout ---------- */
 section{position:relative;padding:clamp(90px,14vh,160px) clamp(16px,6vw,96px);min-height:100vh;display:flex;flex-direction:column;justify-content:center}
@@ -333,7 +353,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
         </label>
         <label>Project overview<textarea name="msg" required></textarea></label>
         <label class="check"><input type="checkbox" required> I agree that Binary Codes may use these details to respond to this project enquiry.</label>
-        <button class="btn" type="submit" style="justify-self:start;border:0;cursor:pointer">Send enquiry →</button>
+        <button class="btn" type="submit" style="justify-self:start">Send enquiry →</button>
         <div class="form-ok" id="formOk">Thanks for contacting us. We received your enquiry and will be in touch soon.</div>
       </form>
     </div>
@@ -415,7 +435,7 @@ const tick=document.getElementById('tick');
 setInterval(()=>{tick.textContent=Array.from({length:8},()=>Math.random()>.5?1:0).join('')},450);
 
 /* ================= state from scroll ================= */
-const state={assemble:0,cap:-1,mode:'hero',mx:0,my:0,f:0};
+const state={assemble:0,cap:-1,mode:'hero',mx:0,my:0,f:0,burst:0};
 const bar=document.getElementById('scrollBar');
 const capEls=[...document.querySelectorAll('.cap')];
 function onScroll(){
@@ -445,6 +465,40 @@ addEventListener('pointermove',e=>{state.mx=e.clientX/innerWidth*2-1;state.my=e.
 capEls.forEach((c,i)=>c.addEventListener('click',()=>c.scrollIntoView({behavior:'smooth',block:'center'})));
 onScroll();
 
+
+/* ================= 3D buttons ================= */
+(function(){
+  const reduceBtn=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLS=['#38bdf8','#a78bfa','#34d399','#5ea8ff','#e0f2fe'];
+  document.querySelectorAll('.btn,.menu-btn').forEach(b=>{
+    b.addEventListener('pointermove',e=>{
+      const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      b.style.setProperty('--px',x*100+'%');b.style.setProperty('--py',y*100+'%');
+      if(!reduceBtn){b.style.setProperty('--ry',(x-.5)*18+'deg');b.style.setProperty('--rx',(.5-y)*22+'deg')}
+    });
+    b.addEventListener('pointerleave',()=>{b.style.setProperty('--rx','0deg');b.style.setProperty('--ry','0deg');b.classList.remove('pressed')});
+    b.addEventListener('pointerdown',e=>{
+      b.classList.add('pressed');
+      const r=b.getBoundingClientRect();
+      const rp=document.createElement('span');rp.className='ripple';rp.style.left=(e.clientX-r.left)+'px';rp.style.top=(e.clientY-r.top)+'px';
+      b.appendChild(rp);setTimeout(()=>rp.remove(),700);
+    });
+    const release=()=>b.classList.remove('pressed');
+    b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);
+    b.addEventListener('click',e=>{
+      if(typeof state!=='undefined')state.burst=1;
+      if(reduceBtn)return;
+      const r=b.getBoundingClientRect(),cx=e.clientX||r.left+r.width/2,cy=e.clientY||r.top+r.height/2;
+      for(let i=0;i<14;i++){
+        const s=document.createElement('span');s.className='shard';
+        const a=Math.random()*Math.PI*2,d=40+Math.random()*70;
+        s.style.cssText=`left:${cx}px;top:${cy}px;background:${COLS[i%COLS.length]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-20}px;--dz:${(Math.random()*160-40)}px;--ax:${Math.random()};--ay:${Math.random()};--rot:${200+Math.random()*400}deg;animation-delay:${Math.random()*40}ms`;
+        document.body.appendChild(s);setTimeout(()=>s.remove(),1000);
+      }
+    });
+    b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),140)}});
+  });
+})();
 /* ================= Three.js scene ================= */
 (function(){
   const canvas=document.getElementById('stage');
@@ -584,6 +638,7 @@ onScroll();
     // per-capability glow
     for(let c=0;c<6;c++)glow[c]=lerp(glow[c],state.cap===c?1:0,1-Math.pow(.01,dt));
 
+    state.burst*=Math.pow(.03,dt);const kick=reduce?0:state.burst*Math.sin(state.burst*Math.PI);
     for(let i=0;i<N;i++){
       const p=P[i];
       // each piece leaves at its own moment → pieces stream between shapes
@@ -594,6 +649,7 @@ onScroll();
       if(!reduce){pa.y+=Math.sin(t*1.3+i*.37)*.025;if(k0===0&&ti<.5)pa.addScaledVector(p.arc,Math.sin(t*.6+i)*.12*(1-ti*2))}
       // capability module pop-out
       if(k0===2||k1===2){const w=k0===2?1-ti:ti;const c=i%6;if(glow[c]>.01)pa.z+=glow[c]*.8*w}
+      if(kick>.001)pa.addScaledVector(p.arc,kick*.9);
       dummy.position.copy(pa);
       const loose=(k0===0?1-ti:0)+fly;
       dummy.rotation.set(p.rot.x*loose+(reduce?0:t*p.spin.x*.15*loose),p.rot.y*loose+(reduce?0:t*p.spin.y*.15*loose),p.rot.z*loose);
