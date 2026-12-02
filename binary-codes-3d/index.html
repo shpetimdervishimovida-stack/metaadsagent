@@ -30,6 +30,16 @@ a{color:inherit;text-decoration:none}
   background:radial-gradient(120% 90% at 50% 50%,transparent 45%,rgba(4,9,17,.85) 100%)}
 main,header,footer{position:relative;z-index:2}
 main{overflow-x:clip}
+.hud{position:fixed;left:clamp(16px,3vw,40px);bottom:24px;z-index:6;font-size:.66rem;letter-spacing:.08em;color:var(--dim);pointer-events:none;
+  padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(7,16,29,.55);backdrop-filter:blur(8px);display:grid;gap:4px;min-width:230px}
+.hud::before,.hud::after{content:"";position:absolute;width:10px;height:10px;border:1px solid var(--accent)}
+.hud::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-top-left-radius:12px}
+.hud::after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-bottom-right-radius:12px}
+.hud-row{display:grid;grid-template-columns:34px 1fr;align-items:center}
+.hud b{font-weight:500;color:#bcd3f2}
+.hud-bar{display:block;height:4px;border-radius:4px;background:rgba(148,190,255,.12);overflow:hidden}
+.hud-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--protect),var(--build),var(--automate))}
+@media (max-width:980px){.hud{display:none}}
 #scrollBar{position:fixed;top:0;left:0;right:0;height:2px;z-index:30;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--protect),var(--build),var(--automate))}
 
 /* ---------- nav ---------- */
@@ -215,6 +225,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <canvas id="stage" aria-hidden="true"></canvas>
 <div class="vignette"></div>
 <div id="scrollBar"></div>
+<div class="hud mono" id="hud" aria-hidden="true">
+  <div class="hud-row"><span>SEC</span><b id="hudSec">00 · HERO</b></div>
+  <div class="hud-row"><span>POS</span><b id="hudPos">+0.00 +0.00 +0.00</b></div>
+  <div class="hud-row"><span>ROT</span><b id="hudRot">+0.0° +0.0° +0.0°</b></div>
+  <div class="hud-row"><span>VEL</span><i class="hud-bar"><i id="hudVel"></i></i></div>
+</div>
 
 <header id="top">
   <a href="#hero" class="brand" aria-label="Binary Codes home">
@@ -369,6 +385,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/GammaCorrectionShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
 /* ================= content ================= */
 const CAPS=[
@@ -462,7 +485,8 @@ function onScroll(){
   if(state.cap>=0){capLabel.querySelector('.big').textContent=CAPS[state.cap].tag;capLabel.querySelector('.small').textContent=`module 0${state.cap+1} / 06`}
 }
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
-addEventListener('pointermove',e=>{state.mx=e.clientX/innerWidth*2-1;state.my=e.clientY/innerHeight*2-1});
+addEventListener('pointermove',e=>{state.mx=e.clientX/innerWidth*2-1;state.my=e.clientY/innerHeight*2-1;state.hover=e.pointerType==='mouse'});
+document.addEventListener('pointerleave',()=>state.hover=false);
 capEls.forEach((c,i)=>c.addEventListener('click',()=>c.scrollIntoView({behavior:'smooth',block:'center'})));
 onScroll();
 
@@ -537,7 +561,7 @@ onScroll();
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.outputEncoding=THREE.sRGBEncoding;
   const scene=new THREE.Scene();
-  scene.fog=new THREE.FogExp2(0x07101d,.032);
+  const BG=new THREE.Color(0x07101d).convertSRGBToLinear();scene.fog=new THREE.FogExp2(BG,.034);scene.background=BG;
   const rig=new THREE.Group();scene.add(rig);
   const cam=new THREE.PerspectiveCamera(42,1,.1,260);
   cam.position.set(0,0,14);rig.add(cam);
@@ -651,7 +675,63 @@ onScroll();
     world.add(p);fields.push(p);
   });
   // floor and ceiling lattices running the full length
-  const grids=[-7,7].map((y,i)=>{const g=new THREE.GridHelper(LEN+60,Math.round((LEN+60)/2),0x1d3a63,0x12243f);g.scale.x=.5;g.position.set(0,y,-LEN/2+10);g.material.transparent=true;g.material.opacity=i?.12:.28;world.add(g);return g});
+  const grids=[-8.2,7].map((y,i)=>{const g=new THREE.GridHelper(LEN+60,Math.round((LEN+60)/2),0x1d3a63,0x12243f);g.scale.x=.5;g.position.set(0,y,-LEN/2+10);g.material.transparent=true;g.material.opacity=i?.12:.28;world.add(g);return g});
+
+  /* ---------- tesseracts: 4D hypercubes rotating through the 4th dimension ---------- */
+  const TV=[];for(let i=0;i<16;i++)TV.push([(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1,(i&8)?1:-1]);
+  const TE=[];for(let i=0;i<16;i++)for(let j=i+1;j<16;j++){const d=i^j;if((d&(d-1))===0)TE.push([i,j])}
+  const tesseracts=[];
+  for(let k=0;k<SECTIONS;k++){
+    const pos=new Float32Array(TE.length*6),geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    const c=PAL[k%4];
+    const lines=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.85}));
+    const nodes=new THREE.InstancedMesh(new THREE.SphereGeometry(.09,10,10),new THREE.MeshBasicMaterial({color:0xe0f2fe}),16);
+    const g=new THREE.Group();g.add(lines,nodes);
+    const side=k%2?1:-1;g.position.set(side*(innerWidth<700?5:8.5),(k%3-1)*2.2,-k*D-9);g.scale.setScalar(1.25*big);
+    g.userData={pos,geo,nodes,ph:k*1.3};world.add(g);tesseracts.push(g);
+  }
+  const t4=new THREE.Matrix4(),tmpV=new THREE.Vector3();
+  function updateTesseract(g,a){
+    const u=g.userData,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(a*.7),sb=Math.sin(a*.7),P3=[];
+    for(const v of TV){
+      let [x,y,z,w]=v;
+      let x1=x*ca-w*sa,w1=x*sa+w*ca;              // XW rotation
+      let y1=y*cb-w1*sb,w2=y*sb+w1*cb;            // YW rotation
+      const k=1.6/(2.6-w2);                       // 4D → 3D perspective
+      P3.push([x1*k,y1*k,z*k]);
+    }
+    TE.forEach(([i,j],e)=>u.pos.set([...P3[i],...P3[j]],e*6));u.geo.attributes.position.needsUpdate=true;
+    P3.forEach((p,i)=>{t4.makeTranslation(p[0],p[1],p[2]);u.nodes.setMatrixAt(i,t4)});u.nodes.instanceMatrix.needsUpdate=true;
+  }
+
+  /* ---------- data city: towers on the tunnel floor ---------- */
+  const COLS=innerWidth<700?15:29,ROWSTEP=1.7,ROWS=Math.floor((LEN+20)/ROWSTEP);
+  const city=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,1,.6),new THREE.MeshStandardMaterial({roughness:.5,metalness:.6,emissive:0x02060c}),COLS*ROWS);
+  city.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const cityXZ=[];
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const x=(c-(COLS-1)/2)*1,z=14-r*ROWSTEP;cityXZ.push([x,z,rnd()]);
+    const col=new THREE.Color(PAL[(c+r)%3]).lerp(new THREE.Color(0x0a1526),.78+rnd()*.17);city.setColorAt(cityXZ.length-1,col);
+  }
+  {const d=new THREE.Object3D();cityXZ.forEach(([x,z,r],i)=>{const h=.2+r*.8;d.position.set(x,-8.2+h/2,z);d.scale.set(1,h,1);d.updateMatrix();city.setMatrixAt(i,d.matrix)})}
+  world.add(city);
+
+  /* ---------- plexus network around the camera ---------- */
+  const NN=innerWidth<700?70:140,net=[];
+  for(let i=0;i<NN;i++)net.push({p:V((rnd()-.5)*26,(rnd()-.5)*15,-10+rnd()*14),v:V(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(.35)});
+  const MAXSEG=NN*8,netPos=new Float32Array(MAXSEG*6),netCol=new Float32Array(MAXSEG*6);
+  const netGeo=new THREE.BufferGeometry();netGeo.setAttribute('position',new THREE.BufferAttribute(netPos,3));netGeo.setAttribute('color',new THREE.BufferAttribute(netCol,3));
+  const netLines=new THREE.LineSegments(netGeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false}));
+  const netPtsPos=new Float32Array(NN*3),netPtsGeo=new THREE.BufferGeometry();netPtsGeo.setAttribute('position',new THREE.BufferAttribute(netPtsPos,3));
+  const netPts=new THREE.Points(netPtsGeo,new THREE.PointsMaterial({color:0xbfe1ff,size:.09,transparent:true,opacity:.9}));
+  const netGroup=new THREE.Group();netGroup.add(netLines,netPts);rig.add(netGroup);
+  const netC=new THREE.Color(0x5ea8ff);
+
+  /* ---------- satellites: shards orbiting the formation ---------- */
+  const NS=180,sats=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.07,0),new THREE.MeshStandardMaterial({color:0xe0f2fe,emissive:0x5ea8ff,emissiveIntensity:.8,metalness:.6,roughness:.3}),NS);
+  sats.instanceMatrix.setUsage(THREE.DynamicDrawUsage);root.add(sats);
+  const satData=Array.from({length:NS},(_,i)=>({o:i%3,a:rnd()*6.283,r:4.6+(i%3)*.8+rnd()*.3,s:.25+rnd()*.25}));
+  const orbitTilt=[new THREE.Euler(1.2,0,.2),new THREE.Euler(.3,.9,0),new THREE.Euler(-.8,.4,1.1)].map(e=>new THREE.Matrix4().makeRotationFromEuler(e));
 
   // orbit rings
   const ring=new THREE.Mesh(new THREE.TorusGeometry(4.6,.008,6,200),new THREE.MeshBasicMaterial({color:0x5ea8ff,transparent:true,opacity:.3}));
@@ -659,13 +739,26 @@ onScroll();
   const ring2=new THREE.Mesh(new THREE.TorusGeometry(5.4,.005,6,200),new THREE.MeshBasicMaterial({color:0xa78bfa,transparent:true,opacity:.18}));
   ring2.rotation.set(Math.PI/1.8,.4,0);root.add(ring2);
 
-  function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  let composer=null,bloom=null;
+  if(THREE.EffectComposer&&THREE.UnrealBloomPass&&!reduce){
+    composer=new THREE.EffectComposer(renderer);
+    composer.addPass(new THREE.RenderPass(scene,cam));
+    bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),innerWidth<700?.55:.7,.45,.62);
+    composer.addPass(bloom);
+    if(THREE.GammaCorrectionShader)composer.addPass(new THREE.ShaderPass(THREE.GammaCorrectionShader));
+  }
+  function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+    if(composer){composer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1:1.5));composer.setSize(w,h)}}
   addEventListener('resize',resize);resize();
 
   const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const lerp=(a,b,t)=>a+(b-a)*t;
   let t0=performance.now(),sf=state.f,prevSf=state.f,vel=0,glow=new Float32Array(6);
+  const ray=new THREE.Raycaster(),mouseNDC=new THREE.Vector2(),inv=new THREE.Matrix4(),lr=new THREE.Ray(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),0),hit=new THREE.Vector3();
+  const hudSec=document.getElementById('hudSec'),hudPos=document.getElementById('hudPos'),hudRot=document.getElementById('hudRot'),hudVel=document.getElementById('hudVel');
+  const NAMES=[...document.querySelectorAll('main section')].map(s=>s.id.toUpperCase());let hudT=0;
+  const sgn=(n,d=2)=>(n>=0?'+':'')+n.toFixed(d);
 
   function frame(now){
     const dt=Math.min(.05,(now-t0)/1000);t0=now;const t=now/1000;
@@ -684,6 +777,14 @@ onScroll();
     for(let c=0;c<6;c++)glow[c]=lerp(glow[c],state.cap===c?1:0,1-Math.pow(.01,dt));
 
     state.burst*=Math.pow(.03,dt);const kick=reduce?0:state.burst*Math.sin(state.burst*Math.PI);
+    // where the cursor hits the formation's plane, in the formation's own coordinates
+    let mp=null;
+    if(state.hover&&!reduce){
+      ray.setFromCamera(mouseNDC.set(state.mx,-state.my),cam);
+      inv.copy(root.matrixWorld).invert();
+      lr.copy(ray.ray).applyMatrix4(inv);
+      if(lr.intersectPlane(plane,hit))mp=hit;
+    }
     for(let i=0;i<N;i++){
       const p=P[i];
       // each piece leaves at its own moment → pieces stream between shapes
@@ -695,6 +796,7 @@ onScroll();
       // capability module pop-out
       if(k0===2||k1===2){const w=k0===2?1-ti:ti;const c=i%6;if(glow[c]>.01)pa.z+=glow[c]*.8*w}
       if(kick>.001)pa.addScaledVector(p.arc,kick*.9);
+      if(mp){const dx=pa.x-mp.x,dy=pa.y-mp.y,d=Math.hypot(dx,dy);if(d<1.4&&d>1e-4){const f=(1.4-d)/1.4;pa.x+=dx/d*f*.9;pa.y+=dy/d*f*.9;pa.z+=f*.8}}
       dummy.position.copy(pa);
       const loose=(k0===0?1-ti:0)+fly;
       dummy.rotation.set(p.rot.x*loose+(reduce?0:t*p.spin.x*.15*loose),p.rot.y*loose+(reduce?0:t*p.spin.y*.15*loose),p.rot.z*loose);
@@ -729,10 +831,41 @@ onScroll();
     ring.rotation.z=sy*.8+t*.05;ring2.rotation.z=-sy*.6-t*.04;
     ring.material.opacity=.12+tw*.25;
     fields.forEach((f,i)=>{f.rotation.z=sy*(i?.06:-.05)});
+    // tesseracts rotate through 4D; faster when you scroll
+    tesseracts.forEach(g=>{g.userData.ph+=dt*(.45+Math.abs(v)*.8);updateTesseract(g,g.userData.ph);g.rotation.y+=dt*.15;g.rotation.x=Math.sin(t*.3+g.userData.ph)*.3});
+    // data city: wave of heights rolling along the tunnel, surging with speed
+    const near=rig.position.z;
+    for(let i=0;i<cityXZ.length;i++){
+      const [x,z,r]=cityXZ[i];
+      if(z>near+30||z<near-120){continue}
+      const h=.1+r*.4+Math.max(0,Math.sin(x*.55+t*1.2)+Math.cos(z*.35-t*1.6+sf*2))*(.55+Math.abs(v)*.6)+(Math.abs(x)>6?(Math.abs(x)-6)*.35*r:0);
+      dummy.position.set(x,-8.2+h/2,z);dummy.rotation.set(0,0,0);dummy.scale.set(1,h,1);dummy.updateMatrix();city.setMatrixAt(i,dummy.matrix);
+    }
+    city.instanceMatrix.needsUpdate=true;
+    // plexus: drift nodes, connect neighbours
+    let seg=0;
+    for(let i=0;i<NN;i++){const n=net[i];if(!reduce)n.p.addScaledVector(n.v,dt*(1+Math.abs(v)));
+      if(n.p.x<-13||n.p.x>13)n.v.x*=-1;if(n.p.y<-7.5||n.p.y>7.5)n.v.y*=-1;if(n.p.z<-10||n.p.z>4)n.v.z*=-1;netPtsPos.set([n.p.x,n.p.y,n.p.z],i*3)}
+    for(let i=0;i<NN&&seg<MAXSEG;i++)for(let j=i+1;j<NN&&seg<MAXSEG;j++){
+      const a=net[i].p,b=net[j].p,d=a.distanceTo(b);
+      if(d<3.4){const f=(1-d/3.4)*(.6+state.burst);netPos.set([a.x,a.y,a.z,b.x,b.y,b.z],seg*6);
+        netCol.set([netC.r*f,netC.g*f,netC.b*f,netC.r*f,netC.g*f,netC.b*f],seg*6);seg++}}
+    netGeo.setDrawRange(0,seg*2);netGeo.attributes.position.needsUpdate=true;netGeo.attributes.color.needsUpdate=true;netPtsGeo.attributes.position.needsUpdate=true;
+    // satellites
+    satData.forEach((d,i)=>{d.a+=dt*d.s*(1+Math.abs(v)*1.5);tmpV.set(Math.cos(d.a)*d.r,0,Math.sin(d.a)*d.r).applyMatrix4(orbitTilt[d.o]);
+      dummy.position.copy(tmpV);dummy.rotation.set(t*2+i,t*1.5,0);dummy.scale.setScalar(1);dummy.updateMatrix();sats.setMatrixAt(i,dummy.matrix)});
+    sats.instanceMatrix.needsUpdate=true;
+    if(bloom)bloom.strength=(innerWidth<700?.55:.7)+state.burst*.7+Math.abs(v)*.1;
+    // HUD readout (10×/s)
+    if((hudT+=dt)>.1&&hudSec){hudT=0;const k=Math.round(sf);
+      hudSec.textContent=String(k).padStart(2,'0')+' · '+(NAMES[k]||'');
+      hudPos.textContent=`${sgn(rig.position.x)} ${sgn(rig.position.y)} ${sgn(rig.position.z,1)}`;
+      const dg=r=>sgn(r*57.2958,1)+'°';hudRot.textContent=`${dg(rig.rotation.x)} ${dg(rig.rotation.y)} ${dg(rig.rotation.z)}`;
+      hudVel.style.width=Math.min(100,Math.abs(v)*45)+'%'}
     cam.position.x=lerp(cam.position.x,mx*.4,.05);
     cam.position.y=lerp(cam.position.y,-my*.3,.05);
     cam.fov=lerp(cam.fov,42+Math.abs(v)*4,.08);cam.updateProjectionMatrix();
-    renderer.render(scene,cam);
+    if(composer)composer.render();else renderer.render(scene,cam);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
