@@ -1,0 +1,877 @@
+<title>Binary Codes Concept</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#07101d; --bg-2:#0b1729; --panel:rgba(14,28,48,.62); --line:rgba(148,190,255,.14);
+  --text:#e8eef8; --muted:#93a4bd; --dim:#5d6f89;
+  --protect:#38bdf8; --build:#a78bfa; --automate:#34d399;
+  --accent:#5ea8ff; --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Montserrat,system-ui,sans-serif;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+/* ---------- 3D stage ---------- */
+#stage{position:fixed;inset:0;z-index:0;display:block;width:100%;height:100%}
+.stage-fallback{position:fixed;inset:0;z-index:0;background:
+  radial-gradient(60% 50% at 70% 40%,rgba(94,168,255,.18),transparent 70%),
+  radial-gradient(40% 40% at 20% 80%,rgba(52,211,153,.10),transparent 70%),var(--bg)}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 50%,transparent 45%,rgba(4,9,17,.85) 100%)}
+main,header,footer{position:relative;z-index:2}
+main{overflow-x:clip}
+:root{color-scheme:dark}
+.concept-bar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;
+  padding:7px max(16px,env(safe-area-inset-right,0px)) 7px max(16px,env(safe-area-inset-left,0px));padding-top:calc(7px + env(safe-area-inset-top,0px));
+  background:#e8eef8;color:#07101d;font-size:.78rem;line-height:1.3;text-align:center}
+.concept-bar b{background:#07101d;color:#e8eef8;padding:2px 8px;border-radius:999px;font-size:.7rem;letter-spacing:.04em}
+header{top:calc(32px + env(safe-area-inset-top,0px))}
+#scrollBar{top:calc(32px + env(safe-area-inset-top,0px))}
+@media (max-width:600px){.concept-bar span{font-size:.7rem}header{top:calc(62px + env(safe-area-inset-top,0px))}#scrollBar{top:calc(62px + env(safe-area-inset-top,0px))}.hero{padding-top:170px!important}}
+.rv{opacity:1!important;transform:none!important}
+.hud{position:fixed;right:clamp(16px,3vw,40px);bottom:24px;z-index:6;font-size:.66rem;letter-spacing:.08em;color:var(--dim);pointer-events:none;
+  padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(7,16,29,.55);backdrop-filter:blur(8px);display:grid;gap:4px;min-width:230px}
+.hud::before,.hud::after{content:"";position:absolute;width:10px;height:10px;border:1px solid var(--accent)}
+.hud::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-top-left-radius:12px}
+.hud::after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-bottom-right-radius:12px}
+.hud-row{display:grid;grid-template-columns:34px 1fr;align-items:center}
+.hud b{font-weight:500;color:#bcd3f2}
+.hud-bar{display:block;height:4px;border-radius:4px;background:rgba(148,190,255,.12);overflow:hidden}
+.hud-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--protect),var(--build),var(--automate))}
+@media (max-width:980px){.hud{display:none}}
+#scrollBar{position:fixed;top:0;left:0;right:0;height:2px;z-index:30;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--protect),var(--build),var(--automate))}
+
+/* ---------- nav ---------- */
+header{position:fixed;top:0;left:0;right:0;z-index:20;padding:18px clamp(16px,4vw,48px);
+  display:flex;align-items:center;justify-content:space-between;transition:background .3s,backdrop-filter .3s}
+header.scrolled{background:rgba(7,16,29,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.02em}
+.brand-mark{width:34px;height:34px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px;border:1px solid var(--line);border-radius:9px}
+.brand-mark i{border-radius:2px;background:var(--accent);opacity:.85}
+.brand-mark i:nth-child(2n){opacity:.25}
+.brand-mark i:nth-child(1){background:var(--protect)}.brand-mark i:nth-child(5){background:var(--build)}.brand-mark i:nth-child(9){background:var(--automate)}
+nav ul{display:flex;gap:30px;list-style:none;font-size:.88rem;color:var(--muted);font-weight:500}
+nav a:hover{color:var(--text)}
+.btn,.menu-btn{--rx:0deg;--ry:0deg;--lift:0px;--edge:6px;--px:50%;--py:50%;--edge-c:#2c5fb3;--glow:rgba(94,168,255,.55);
+  position:relative;isolation:isolate;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+  transform:perspective(700px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(calc(var(--lift) * -1));
+  box-shadow:0 var(--edge) 0 var(--edge-c),0 calc(var(--edge) + 10px) 26px -8px var(--glow),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s cubic-bezier(.2,.8,.2,1),background .3s,border-color .3s}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:999px;font-weight:600;font-size:.9rem;
+  background:linear-gradient(135deg,#6fb3ff,#7c8cff);color:#061020;border:0;overflow:hidden}
+.menu-btn{overflow:hidden}
+.btn::before,.menu-btn::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(120px circle at var(--px) var(--py),rgba(255,255,255,.55),transparent 60%);opacity:0;transition:opacity .25s;mix-blend-mode:soft-light}
+.btn:hover,.menu-btn:hover{--lift:3px;--edge:9px}
+.btn:hover::before,.menu-btn:hover::before{opacity:1}
+.btn.pressed,.menu-btn.pressed,.btn:active,.menu-btn:active{--lift:-5px;--edge:1px;transition-duration:.06s}
+.btn:focus-visible,.menu-btn:focus-visible{outline:2px solid #bfe1ff;outline-offset:4px}
+.btn.ghost{background:linear-gradient(180deg,rgba(22,40,68,.9),rgba(12,24,44,.9));color:var(--text);border:1px solid rgba(148,190,255,.25);
+  --edge-c:#0a1a30;--glow:rgba(0,0,0,.5);backdrop-filter:blur(8px)}
+.btn.ghost:hover{border-color:rgba(148,190,255,.5)}
+.btn:disabled{opacity:.6;cursor:default;--lift:-5px;--edge:1px}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(0);width:12px;height:12px;
+  border:2px solid rgba(255,255,255,.9);animation:ripple .65s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(14);opacity:0}}
+.shard{position:fixed;z-index:50;pointer-events:none;width:9px;height:9px;border-radius:2px;transform-style:preserve-3d;
+  animation:shard .9s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes shard{0%{transform:translate(-50%,-50%) perspective(400px) translate3d(0,0,0) rotate3d(1,1,0,0deg) scale(1);opacity:1}
+  100%{transform:translate(-50%,-50%) perspective(400px) translate3d(var(--dx),var(--dy),var(--dz)) rotate3d(var(--ax),var(--ay),.3,var(--rot)) scale(.2);opacity:0}}
+.nav-cta{padding:10px 18px}
+.menu-btn{display:none;background:linear-gradient(180deg,rgba(22,40,68,.95),rgba(12,24,44,.95));border:1px solid rgba(148,190,255,.25);color:var(--text);border-radius:12px;width:44px;height:44px;font-size:1.1rem;--edge-c:#0a1a30;--glow:rgba(0,0,0,.5)}
+
+/* ---------- layout ---------- */
+section{position:relative;perspective:1600px;padding:clamp(90px,14vh,160px) clamp(16px,6vw,96px);min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.wrap{max-width:1240px;width:100%;margin:0 auto;will-change:transform}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:22px}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor}
+h1{font-size:clamp(2.6rem,7.2vw,6.2rem);line-height:.98;font-weight:800;letter-spacing:-.035em}
+h2{font-size:clamp(2rem,4.4vw,3.6rem);line-height:1.05;font-weight:700;letter-spacing:-.025em;max-width:16ch}
+h3{font-size:1.18rem;font-weight:600;letter-spacing:-.01em}
+.lead{font-size:clamp(1.02rem,1.4vw,1.2rem);color:var(--muted);max-width:52ch;margin-top:24px}
+.grad{background:linear-gradient(100deg,#7cc4ff 0%,#a78bfa 50%,#34d399 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* hero */
+.hero{min-height:100svh;padding-top:120px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
+.hero-meta{display:flex;gap:34px;margin-top:56px;color:var(--dim);font-size:.78rem}
+.hero-meta b{display:block;color:var(--text);font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
+.scroll-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:10px}
+.scroll-hint span{width:1px;height:46px;background:linear-gradient(var(--accent),transparent);animation:drip 2.2s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.ticker{display:none;position:absolute;right:clamp(16px,4vw,48px);bottom:30px;font-size:.72rem;color:var(--dim);text-align:right}
+.ticker em{font-style:normal;color:var(--accent)}
+
+/* glass panels */
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+
+/* about */
+.about .wrap{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end}
+.about-copy{padding:36px}
+.about-copy p{color:var(--muted)}
+.about-copy p+p{margin-top:16px}
+
+/* capabilities */
+.caps{min-height:auto}
+.caps-head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:56px}
+.caps-head p{color:var(--muted);max-width:44ch}
+.cap-list{display:grid;gap:18px;max-width:560px}
+.cap{position:relative;padding:28px 30px 28px 92px;cursor:pointer;transition:transform .35s,border-color .35s,background .35s;min-height:46vh;display:flex;flex-direction:column;justify-content:center}
+.cap .idx{position:absolute;left:28px;top:30px;font-size:.78rem;color:var(--dim)}
+.cap .tag{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--c);margin-bottom:8px}
+.cap h3{font-size:1.45rem;margin-bottom:10px}
+.cap p{color:var(--muted);font-size:.95rem}
+.cap ul{list-style:none;margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.cap li{font-size:.74rem;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.cap::before{content:"";position:absolute;left:28px;top:62px;bottom:30px;width:2px;border-radius:2px;background:linear-gradient(var(--c),transparent);opacity:.25;transition:opacity .35s}
+.cap.active{border-color:color-mix(in srgb,var(--c) 45%,transparent);background:rgba(16,32,56,.78);transform:translateX(10px)}
+.cap.active::before{opacity:1}
+.cap[data-group="protect"]{--c:var(--protect)}.cap[data-group="build"]{--c:var(--build)}.cap[data-group="automate"]{--c:var(--automate)}
+.cap-label{position:fixed;z-index:3;right:clamp(16px,5vw,80px);bottom:7vh;text-align:right;pointer-events:none;opacity:0;transition:opacity .4s}
+.cap-label.show{opacity:1}
+.cap-label .big{font-size:clamp(2.6rem,5.5vw,5rem);font-weight:800;letter-spacing:-.04em;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(148,190,255,.35)}
+.cap-label .small{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);margin-top:10px}
+
+/* principles */
+.principles .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:56px}
+.pr{padding:30px 26px;transition:transform .35s}
+.pr:hover{transform:translateY(-6px)}
+.pr .n{font-size:.78rem;color:var(--accent)}
+.pr h3{margin:44px 0 10px}
+.pr p{color:var(--muted);font-size:.92rem}
+
+/* delivery */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:64px;position:relative}
+.steps::before{content:"";position:absolute;left:0;right:0;top:19px;height:1px;background:linear-gradient(90deg,var(--protect),var(--build),var(--automate))}
+.step{padding-right:20px}
+.step .dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);font-size:.75rem;color:var(--accent);position:relative}
+.step h3{margin:24px 0 8px;font-size:1.05rem}
+.step p{color:var(--muted);font-size:.88rem}
+
+/* projects */
+.projects .rail{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px;perspective:1200px}
+.proj{padding:28px;min-height:260px;display:flex;flex-direction:column;justify-content:space-between;transform-style:preserve-3d;transition:transform .2s ease-out,border-color .3s}
+.proj:hover{border-color:rgba(148,190,255,.35)}
+.proj .k{font-size:.72rem;color:var(--dim);display:flex;justify-content:space-between}
+.proj h3{font-size:1.25rem;margin-top:60px;transform:translateZ(30px)}
+.proj p{color:var(--muted);font-size:.88rem;margin-top:10px;transform:translateZ(18px)}
+.proj .bar{height:3px;border-radius:3px;margin-top:22px;background:linear-gradient(90deg,var(--c),transparent)}
+.note{color:var(--dim);font-size:.8rem;margin-top:22px}
+
+/* contact */
+.contact .wrap{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start}
+.contact-details{margin-top:40px;display:grid;gap:18px}
+.contact-details div{display:flex;flex-direction:column}
+.contact-details span{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.contact-details a,.contact-details address{font-style:normal;font-size:1.05rem;margin-top:4px}
+form{padding:34px;display:grid;gap:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:grid;gap:7px;font-size:.78rem;color:var(--muted);font-weight:500}
+input,select,textarea{font:inherit;font-size:.95rem;color:var(--text);background:rgba(7,16,29,.6);border:1px solid var(--line);border-radius:12px;padding:13px 14px;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(94,168,255,.15)}
+select option{background:var(--bg-2)}
+textarea{min-height:120px;resize:vertical}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.8rem}
+.check input{width:auto;margin-top:3px;accent-color:var(--accent)}
+.form-ok{display:none;padding:14px;border-radius:12px;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35);color:#a7f3d0;font-size:.9rem}
+
+footer{padding:40px clamp(16px,6vw,96px);border-top:1px solid var(--line);background:rgba(7,16,29,.85);color:var(--dim);font-size:.82rem}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* progress rail */
+.rail-progress{position:fixed;left:clamp(10px,2vw,26px);top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:12px}
+.rail-progress a{width:8px;height:8px;border-radius:50%;border:1px solid var(--dim);transition:all .3s}
+.rail-progress a.on{background:var(--accent);border-color:var(--accent);height:22px;border-radius:6px}
+
+@media (max-width:980px){
+  #stage{opacity:.6}
+  nav ul{display:none}
+  .menu-btn{display:block}
+  nav.open ul{display:flex;flex-direction:column;position:absolute;top:72px;left:16px;right:16px;padding:22px;gap:18px;background:rgba(11,23,41,.96);border:1px solid var(--line);border-radius:16px}
+  .nav-cta{display:none}
+  .hero .wrap,.about .wrap,.contact .wrap{grid-template-columns:1fr}
+  .principles .grid{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr;gap:28px}
+  .steps::before{left:19px;right:auto;top:0;bottom:0;width:1px;height:auto;background:linear-gradient(var(--protect),var(--build),var(--automate))}
+  .step{display:grid;grid-template-columns:40px 1fr;column-gap:18px}
+  .step h3{margin:6px 0 4px}.step p{grid-column:2}
+  .projects .rail{grid-template-columns:1fr}
+  .cap-label,.rail-progress{display:none}
+  .cap{min-height:auto;padding:26px 22px 26px 64px}
+  .cap .idx{left:20px}.cap::before{left:22px}
+  .cap.active{transform:none}
+  .cap-list{max-width:none}
+  .ticker{display:none}
+}
+@media (max-width:560px){
+  .principles .grid,.row{grid-template-columns:1fr}
+  .hero-meta{gap:22px}
+  form,.about-copy{padding:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .scroll-hint span{animation:none}
+}
+</style>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="vignette"></div>
+<div id="scrollBar"></div>
+<div class="concept-bar" role="note"><b>Design concept</b><span>3D website proposal for Binary Codes · not the live site · contact details and form are placeholders</span></div>
+<div class="hud mono" id="hud" aria-hidden="true">
+  <div class="hud-row"><span>SEC</span><b id="hudSec">00 · HERO</b></div>
+  <div class="hud-row"><span>POS</span><b id="hudPos">+0.00 +0.00 +0.00</b></div>
+  <div class="hud-row"><span>ROT</span><b id="hudRot">+0.0° +0.0° +0.0°</b></div>
+  <div class="hud-row"><span>VEL</span><i class="hud-bar"><i id="hudVel"></i></i></div>
+</div>
+
+<header id="top">
+  <a href="#hero" class="brand" aria-label="Binary Codes home">
+    <span class="brand-mark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    Binary Codes
+  </a>
+  <nav id="nav">
+    <ul>
+      <li><a href="#capabilities">Capabilities</a></li>
+      <li><a href="#about">Company</a></li>
+      <li><a href="#delivery">Approach</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+  <a href="#contact" class="btn nav-cta">Discuss a project</a>
+  <button class="menu-btn" aria-label="Open menu" aria-expanded="false" id="menuBtn">☰</button>
+</header>
+
+<div class="rail-progress" id="railProgress"></div>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="hero" data-scene="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">Integrated technology systems</div>
+        <h1 class="rv">Smarter<br>operations.<br><span class="grad">One system.</span></h1>
+        <p class="lead rv">We design secure digital systems, intelligent automation, and resilient infrastructure for future-ready organizations.</p>
+        <div class="hero-actions rv">
+          <a href="#contact" class="btn">Discuss a project →</a>
+          <a href="#capabilities" class="btn ghost">Explore capabilities</a>
+        </div>
+        <div class="hero-meta rv">
+          <div><b>6</b>integrated capabilities</div>
+          <div><b>3</b>delivery pillars</div>
+          <div><b>1</b>operating system</div>
+        </div>
+      </div>
+      <div></div>
+    </div>
+    <div class="scroll-hint">Scroll to assemble<span></span></div>
+    <div class="ticker mono">Move to inspect · <em id="tick">01001000</em></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about" data-scene="assemble">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">About Binary Codes</div>
+        <h2 class="rv">Technology with institutional purpose.</h2>
+      </div>
+      <div class="glass about-copy rv">
+        <p>Binary Codes designs and delivers secure digital systems for organizations managing complex operations, critical information, and public-facing services.</p>
+        <p>Strategy, infrastructure, software, security, automation, and intelligence work best when they are designed as parts of the same operating system. Six capabilities. One integrated approach.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAPABILITIES -->
+  <section class="caps" id="capabilities" data-scene="caps">
+    <div class="wrap">
+      <div class="caps-head">
+        <div>
+          <div class="eyebrow rv">Core capabilities</div>
+          <h2 class="rv">Six modules that lock together.</h2>
+        </div>
+        <p class="rv">Each capability is a module of the same system. Scroll through them and watch the matching block light up in the core.</p>
+      </div>
+      <div class="cap-list" id="capList"></div>
+    </div>
+  </section>
+
+  <!-- PRINCIPLES -->
+  <section class="principles" id="principles" data-scene="lattice">
+    <div class="wrap">
+      <div class="eyebrow rv">Operating principles</div>
+      <h2 class="rv">How we approach the work.</h2>
+      <div class="grid">
+        <div class="glass pr rv"><span class="n mono">/01</span><h3>Secure by design</h3><p>Security, privacy, and operational resilience are considered from the first decision, not added at the end.</p></div>
+        <div class="glass pr rv"><span class="n mono">/02</span><h3>Built around outcomes</h3><p>Every system begins with the institutional or business result it needs to support and improve.</p></div>
+        <div class="glass pr rv"><span class="n mono">/03</span><h3>Clear and maintainable</h3><p>Technology should remain understandable, supportable, and useful long after its initial implementation.</p></div>
+        <div class="glass pr rv"><span class="n mono">/04</span><h3>Ready to evolve</h3><p>Architectures and processes are designed to scale, integrate, and adapt as needs and technologies change.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DELIVERY -->
+  <section class="delivery" id="delivery" data-scene="lattice">
+    <div class="wrap">
+      <div class="eyebrow rv">Delivery model</div>
+      <h2 class="rv">From complexity to a working system.</h2>
+      <div class="steps">
+        <div class="step rv"><span class="dot mono">01</span><h3>Discover</h3><p>Map the operating environment, constraints, risks, and the outcome that matters.</p></div>
+        <div class="step rv"><span class="dot mono">02</span><h3>Design</h3><p>Shape the target architecture, security model, and a sequenced roadmap.</p></div>
+        <div class="step rv"><span class="dot mono">03</span><h3>Build</h3><p>Deliver in stages, integrated with the platforms and people already in place.</p></div>
+        <div class="step rv"><span class="dot mono">04</span><h3>Launch</h3><p>Migrate, test continuity, and hand over with documentation and training.</p></div>
+        <div class="step rv"><span class="dot mono">05</span><h3>Operate</h3><p>Monitor, maintain, and evolve the system across its whole lifecycle.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section class="projects" id="projects" data-scene="orbit">
+    <div class="wrap">
+      <div class="eyebrow rv">Project portfolio</div>
+      <h2 class="rv">Technology applied to real operational challenges.</h2>
+      <div class="rail" id="projRail"></div>
+      <p class="note rv">Illustrative project profiles showing how Binary Codes capabilities combine.</p>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact" id="contact" data-scene="core">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">Start a conversation</div>
+        <h2 class="rv">Discuss a project.</h2>
+        <p class="lead rv">Tell us what you are planning, improving, or protecting. Early concepts, active procurements, and existing systems in need of modernization are all welcome.</p>
+        <div class="contact-details rv">
+          <div><span>Email</span><span>hello@example.com</span></div>
+          <div><span>Phone</span><span>+355 00 000 0000</span></div>
+          <div><span>Office</span><address>Office address, Tirana</address></div>
+        </div>
+      </div>
+      <form class="glass rv" id="form" novalidate>
+        <div class="row">
+          <label>Full name<input id="f-name" name="name" placeholder="Demo field"></label>
+          <label>Work email<input id="f-email" type="text" name="email" placeholder="Demo field"></label>
+        </div>
+        <div class="row">
+          <label>Organization<input id="f-org" name="org"></label>
+          <label>Phone number <input id="f-phone" name="phone" placeholder="Optional"></label>
+        </div>
+        <label>Capability of interest
+          <select name="cap" id="capSelect"><option value="">Select a capability</option></select>
+        </label>
+        <label>Project overview<textarea id="f-msg" name="msg"></textarea></label>
+        <label class="check"><input id="f-agree" type="checkbox"> I agree to the privacy terms (demo checkbox, nothing is collected).</label>
+        <button class="btn" type="submit" style="justify-self:start">Send enquiry (demo) →</button>
+        <div class="form-ok" id="formOk">Demo only: this concept form does not send or store anything.</div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> Binary Codes · Integrated technology systems</span>
+    <span>Secure systems · Clear outcomes</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/GammaCorrectionShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+/* ================= content ================= */
+const CAPS=[
+  {tag:"Protect",group:"protect",title:"Cybersecurity & Data Protection",desc:"Security audits, threat monitoring, and data protection frameworks to safeguard your digital assets and ensure compliance.",items:["Security audits","Threat monitoring","Data protection","Identity & access"]},
+  {tag:"Connect",group:"protect",title:"System Integrity & Resilience",desc:"Reliability, availability and continuous operation of critical systems through proactive monitoring, redundancy and recovery strategies.",items:["Network architecture","Cloud & hybrid","On-premise","Continuity & observability"]},
+  {tag:"Build",group:"build",title:"Information Management Systems",desc:"Custom information systems for efficient data management, reporting, and institutional transparency.",items:["Custom platforms","Data & reporting","Systems integration","Maintenance"]},
+  {tag:"Enhance",group:"build",title:"AI-Powered Digital Solutions",desc:"Custom AI tools, decision-support systems, and intelligent automation to enhance performance and drive smarter operations.",items:["AI assistants","Decision support","Document intelligence","AI governance"]},
+  {tag:"Automate",group:"automate",title:"Process Automation",desc:"End-to-end automation of business and institutional processes, reducing manual workload and improving accuracy and speed.",items:["Workflow automation","API integration","Document processes","Process monitoring"]},
+  {tag:"Transform",group:"automate",title:"Digital Transformation",desc:"Strategic consulting and hands-on execution for organizations undergoing digital transformation, focused on sustainable, citizen-oriented services.",items:["Service design","Roadmaps","Service digitization","Change enablement"]},
+];
+const PROJ=[
+  {t:"Secure Public Services Platform",d:"Risk assessment, identity review, data-protection controls and centralized monitoring in one phased program.",g:"protect"},
+  {t:"Institutional Reporting Hub",d:"Operational records, review workflows, dashboards and a complete history of institutional actions.",g:"build"},
+  {t:"Hybrid Infrastructure Modernization",d:"Network, compute, cloud, backup and monitoring with staged migration for critical workloads.",g:"protect"},
+  {t:"AI-Assisted Operations Desk",d:"A governed assistant that retrieves approved guidance and drafts responses, with people in control.",g:"build"},
+  {t:"Digital Permit Workflow",d:"Digital submissions, validation, parallel reviews, notifications and a searchable audit history.",g:"automate"},
+  {t:"Citizen Services Transformation",d:"Service redesign, shared foundations, data governance and workforce enablement around citizen needs.",g:"automate"},
+];
+const GC={protect:0x38bdf8,build:0xa78bfa,automate:0x34d399};
+
+const capList=document.getElementById('capList');
+CAPS.forEach((c,i)=>{
+  const el=document.createElement('article');
+  el.className='cap glass rv';el.dataset.group=c.group;el.dataset.i=i;
+  el.innerHTML=`<span class="idx mono">0${i+1}</span><div class="tag">${c.tag}</div><h3>${c.title}</h3><p>${c.desc}</p><ul>${c.items.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  capList.appendChild(el);
+  document.getElementById('capSelect').insertAdjacentHTML('beforeend',`<option>${c.title}</option>`);
+});
+document.getElementById('capSelect').insertAdjacentHTML('beforeend','<option>Not sure yet</option>');
+const rail=document.getElementById('projRail');
+PROJ.forEach((p,i)=>{
+  rail.insertAdjacentHTML('beforeend',`<article class="glass proj rv" style="--c:var(--${p.g})"><div class="k mono"><span>P-0${i+1}</span><span>${p.g}</span></div><div><h3>${p.t}</h3><p>${p.d}</p><div class="bar"></div></div></article>`);
+});
+const capLabel=document.createElement('div');capLabel.className='cap-label';capLabel.innerHTML='<div class="big"></div><div class="small mono"></div>';document.body.appendChild(capLabel);
+
+/* ================= UI behaviour ================= */
+document.getElementById('yr').textContent=new Date().getFullYear();
+{const cb=document.querySelector('.concept-bar'),hd=document.getElementById('top'),sb=document.getElementById('scrollBar');const fit=()=>{const h=cb.offsetHeight+'px';hd.style.top=h;sb.style.top=h};fit();addEventListener('resize',fit)}
+const header=document.getElementById('top');
+const nav=document.getElementById('nav'),menuBtn=document.getElementById('menuBtn');
+menuBtn.onclick=()=>{const o=nav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',o)};
+nav.querySelectorAll('a').forEach(a=>a.onclick=()=>nav.classList.remove('open'));
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*70+'ms';io.observe(el)});
+
+const sections=[...document.querySelectorAll('main section')];
+const rp=document.getElementById('railProgress');
+sections.forEach(s=>rp.insertAdjacentHTML('beforeend',`<a href="#${s.id}" aria-label="${s.id}"></a>`));
+const dots=[...rp.children];
+
+// tilt on project cards
+document.querySelectorAll('.proj').forEach(c=>{
+  c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*10}deg) rotateX(${-y*10}deg)`});
+  c.addEventListener('pointerleave',()=>c.style.transform='');
+});
+
+document.getElementById('form').addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;f.reset();
+  document.getElementById('formOk').style.display='block';f.querySelector('button').disabled=true;
+});
+
+// binary ticker
+const tick=document.getElementById('tick');
+setInterval(()=>{tick.textContent=Array.from({length:8},()=>Math.random()>.5?1:0).join('')},450);
+
+/* ================= state from scroll ================= */
+const state={assemble:0,cap:-1,mode:'hero',mx:0,my:0,f:0,burst:0};
+const bar=document.getElementById('scrollBar');
+const capEls=[...document.querySelectorAll('.cap')];
+function onScroll(){
+  const y=scrollY,vh=innerHeight;
+  header.classList.toggle('scrolled',y>40);
+  // assemble progress: 0 at top, 1 by the end of the about section
+  const about=document.getElementById('about');
+  state.assemble=Math.min(1,Math.max(0,y/(about.offsetTop+about.offsetHeight*.4)));
+  // current section
+  let cur=0;sections.forEach((s,i)=>{if(s.offsetTop-vh*.5<=y)cur=i});
+  state.mode=sections[cur].dataset.scene;
+  // continuous progress: 0 = hero centred, 1 = about centred, ...
+  const mid=y+vh/2,hold=sections.map(s=>{const h=Math.min(s.offsetHeight,vh)/2;return[s.offsetTop+h,s.offsetTop+s.offsetHeight-h]});
+  let f=0;for(let i=0;i<hold.length;i++){if(mid>=hold[i][0])f=i;if(i<hold.length-1&&mid>hold[i][1])f=i+Math.min(1,(mid-hold[i][1])/Math.max(1,hold[i+1][0]-hold[i][1]))}
+  state.f=f;
+  bar.style.transform=`scaleX(${y/Math.max(1,document.documentElement.scrollHeight-vh)})`;
+  dots.forEach((d,i)=>d.classList.toggle('on',i===cur));
+  // active capability = card closest to viewport centre
+  state.cap=-1;let best=1e9;
+  if(state.mode==='caps'){capEls.forEach((c,i)=>{const r=c.getBoundingClientRect();const d=Math.abs(r.top+r.height/2-vh/2);if(d<best&&d<vh*.45){best=d;state.cap=i}})}
+  capEls.forEach((c,i)=>c.classList.toggle('active',i===state.cap));
+  capLabel.classList.toggle('show',state.cap>=0);
+  if(state.cap>=0){capLabel.querySelector('.big').textContent=CAPS[state.cap].tag;capLabel.querySelector('.small').textContent=`module 0${state.cap+1} / 06`}
+}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
+addEventListener('pointermove',e=>{state.mx=e.clientX/innerWidth*2-1;state.my=e.clientY/innerHeight*2-1;state.hover=e.pointerType==='mouse'});
+document.addEventListener('pointerleave',()=>state.hover=false);
+capEls.forEach((c,i)=>c.addEventListener('click',()=>c.scrollIntoView({behavior:'smooth',block:'center'})));
+onScroll();
+
+
+/* ================= 3D buttons ================= */
+(function(){
+  const reduceBtn=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLS=['#38bdf8','#a78bfa','#34d399','#5ea8ff','#e0f2fe'];
+  document.querySelectorAll('.btn,.menu-btn').forEach(b=>{
+    b.addEventListener('pointermove',e=>{
+      const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      b.style.setProperty('--px',x*100+'%');b.style.setProperty('--py',y*100+'%');
+      if(!reduceBtn){b.style.setProperty('--ry',(x-.5)*18+'deg');b.style.setProperty('--rx',(.5-y)*22+'deg')}
+    });
+    b.addEventListener('pointerleave',()=>{b.style.setProperty('--rx','0deg');b.style.setProperty('--ry','0deg');b.classList.remove('pressed')});
+    b.addEventListener('pointerdown',e=>{
+      b.classList.add('pressed');
+      const r=b.getBoundingClientRect();
+      const rp=document.createElement('span');rp.className='ripple';rp.style.left=(e.clientX-r.left)+'px';rp.style.top=(e.clientY-r.top)+'px';
+      b.appendChild(rp);setTimeout(()=>rp.remove(),700);
+    });
+    const release=()=>b.classList.remove('pressed');
+    b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);
+    b.addEventListener('click',e=>{
+      if(typeof state!=='undefined')state.burst=1;
+      if(reduceBtn)return;
+      const r=b.getBoundingClientRect(),cx=e.clientX||r.left+r.width/2,cy=e.clientY||r.top+r.height/2;
+      for(let i=0;i<14;i++){
+        const s=document.createElement('span');s.className='shard';
+        const a=Math.random()*Math.PI*2,d=40+Math.random()*70;
+        s.style.cssText=`left:${cx}px;top:${cy}px;background:${COLS[i%COLS.length]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-20}px;--dz:${(Math.random()*160-40)}px;--ax:${Math.random()};--ay:${Math.random()};--rot:${200+Math.random()*400}deg;animation-delay:${Math.random()*40}ms`;
+        document.body.appendChild(s);setTimeout(()=>s.remove(),1000);
+      }
+    });
+    b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),140)}});
+  });
+})();
+
+/* ================= 6DoF content + device tilt ================= */
+(function(){
+  const reduceUI=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // phones: tilt the device to steer
+  function onOri(e){if(e.gamma==null)return;state.mx=Math.max(-1,Math.min(1,e.gamma/30));state.my=Math.max(-1,Math.min(1,(e.beta-45)/30))}
+  addEventListener('deviceorientation',onOri);
+  addEventListener('pointerdown',function ask(){
+    if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().catch(()=>{});
+    removeEventListener('pointerdown',ask);
+  });
+  if(reduceUI)return;
+  // every section's content swings in 3D as it enters and leaves the screen
+  const wraps=[...document.querySelectorAll('main section > .wrap')];
+  let sm=0,sy=0;
+  function loop(){
+    const vh=innerHeight;sm+=(state.mx-sm)*.06;sy+=(state.my-sy)*.06;
+    wraps.forEach(w=>{
+      const r=w.getBoundingClientRect();let p=0;
+      if(r.top>vh*.5)p=(r.top-vh*.5)/vh;else if(r.bottom<vh*.5)p=(r.bottom-vh*.5)/vh;
+      p=Math.max(-1.2,Math.min(1.2,p));
+      w.style.transform=`rotateX(${-p*16+sy*-2}deg) rotateY(${sm*3}deg) rotateZ(${p*1.6}deg) translate3d(${sm*-8}px,0,${-Math.abs(p)*240}px)`;
+    });
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+/* ================= Three.js scene ================= */
+(function(){
+  const canvas=document.getElementById('stage');
+  let renderer;
+  try{ if(!window.THREE) throw 0; renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true}); }
+  catch(e){ canvas.remove(); document.body.insertAdjacentHTML('afterbegin','<div class="stage-fallback"></div>'); return; }
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  const scene=new THREE.Scene();
+  const BG=new THREE.Color(0x07101d).convertSRGBToLinear();scene.fog=new THREE.FogExp2(BG,.034);scene.background=BG;
+  const rig=new THREE.Group();scene.add(rig);
+  const cam=new THREE.PerspectiveCamera(42,1,.1,260);
+  cam.position.set(0,0,14);rig.add(cam);
+
+  scene.add(new THREE.AmbientLight(0x7f9cc8,.6));
+  const key=new THREE.DirectionalLight(0xffffff,1.15);key.position.set(5,8,6);rig.add(key);rig.add(key.target);
+  const rim=new THREE.PointLight(0x5ea8ff,2.4,40);rim.position.set(-6,-3,5);rig.add(rim);
+  const rim2=new THREE.PointLight(0x34d399,1.4,40);rim2.position.set(6,-4,-3);rig.add(rim2);
+  const rim3=new THREE.PointLight(0xa78bfa,1.2,40);rim3.position.set(0,6,2);rig.add(rim3);
+
+  const root=new THREE.Group();rig.add(root);
+
+  /* ---------- rnd helpers ---------- */
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const C={protect:new THREE.Color(0x38bdf8),build:new THREE.Color(0xa78bfa),automate:new THREE.Color(0x34d399),accent:new THREE.Color(0x5ea8ff),dim:new THREE.Color(0x2a4266),white:new THREE.Color(0xdbeafe)};
+  const GROUPS=['protect','protect','build','build','automate','automate'];
+
+  /* ---------- formations: one per section ---------- */
+  const N=729;
+  const F=[]; // each: {pos:[V], col:(i,ctx)=>Color, scale:number}
+  // 0 HERO — exploded cloud of pieces
+  F.push({pos:Array.from({length:N},(_,i)=>{const r=2.2+rnd()*3.2,th=rnd()*6.283,ph=Math.acos(2*rnd()-1);return V(r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph)*.8,r*Math.sin(ph)*Math.sin(th))}),
+    col:i=>[C.protect,C.build,C.automate][i%3],scale:.95});
+  // 1 ABOUT — everything locks into one solid core (9x9x9)
+  F.push({pos:Array.from({length:N},(_,i)=>V((i%9-4)*.3,(Math.floor(i/9)%9-4)*.3,(Math.floor(i/81)-4)*.3)),
+    col:i=>{const y=Math.floor(i/9)%9/8;return y<.5?C.protect.clone().lerp(C.build,y*2):C.build.clone().lerp(C.automate,(y-.5)*2)},scale:1});
+  // 2 CAPABILITIES — six modules (one per capability)
+  F.push({pos:Array.from({length:N},(_,i)=>{const c=i%6,j=Math.floor(i/6);return V(((c%3)-1)*1.55+(j%5-2)*.2,(c<3?.8:-.8)+(Math.floor(j/5)%5-2)*.2,(Math.floor(j/25)-2)*.2)}),
+    col:(i,ctx)=>{const c=i%6;const base=C[GROUPS[c]];if(ctx.cap<0)return base;return c===ctx.cap?C.white.clone().lerp(base,.35):base.clone().lerp(C.dim,.7)},scale:.85,cluster:i=>i%6});
+  // 3 PRINCIPLES — double helix running across the page
+  F.push({pos:Array.from({length:N},(_,i)=>{const t=i/N,s=i%2,a=t*Math.PI*10+s*Math.PI;let p=V((t-.5)*11,Math.cos(a)*1.3,Math.sin(a)*1.3);if(i%9===0){const k=rnd();p=V((t-.5)*11,Math.cos(a)*1.3*(1-2*k),Math.sin(a)*1.3*(1-2*k))}return p}),
+    col:i=>i%9===0?C.dim:(i%2?C.protect:C.build),scale:.7});
+  // 4 DELIVERY — five nodes (Discover → Operate) on a line
+  F.push({pos:Array.from({length:N},(_,i)=>{const k=i%5,j=Math.floor(i/5),m=146;if(j>130){const fr=(j-130)/16;return V(k<4?-4.4+(k+fr)*2.2:-4.4+fr*8.8,0,0)}const y=1-2*(j+.5)/m,r=Math.sqrt(1-y*y),a=j*2.39996;return V((k-2)*2.2+Math.cos(a)*r*.75,y*.75,Math.sin(a)*r*.75)}),
+    col:i=>{const k=(i%5)/4;return k<.5?C.protect.clone().lerp(C.build,k*2):C.build.clone().lerp(C.automate,(k-.5)*2)},scale:.62});
+  // 5 PROJECTS — torus orbit
+  F.push({pos:Array.from({length:N},(_,i)=>{const u=(i%27)/27*6.283,v=Math.floor(i/27)/27*6.283,R=2.7,r=.55;return V((R+r*Math.cos(v))*Math.cos(u),r*Math.sin(v),(R+r*Math.cos(v))*Math.sin(u))}),
+    col:i=>{const u=(i%27)/27;return u<.5?C.protect.clone().lerp(C.build,u*2):C.build.clone().lerp(C.automate,(u-.5)*2)},scale:.75});
+  // 6 CONTACT — the Binary Codes 3×3 mark
+  F.push({pos:Array.from({length:N},(_,i)=>{const tile=Math.floor(i/81),l=i%81;return V(((tile%3)-1)*1.55+((l%9)-4)*.15,(1-Math.floor(tile/3))*1.55+(4-Math.floor(l/9))*.15,(rnd()-.5)*.05)}),
+    col:i=>{const t=Math.floor(i/81);return t===0?C.protect:t===4?C.build:t===8?C.automate:(t%2?C.dim:C.accent)},scale:.9});
+
+  // per-section placement of the whole formation (desktop / mobile)
+  const mobile=()=>innerWidth<980;
+  const L=[
+    ()=>mobile()?{x:0,y:-3.4,z:-3,s:.6,ry:0,rx:.2}:{x:3.8,y:-.1,z:-1,s:.85,ry:.3,rx:.25},
+    ()=>mobile()?{x:0,y:3.4,z:-5,s:.6,ry:.8,rx:.5}:{x:-.4,y:2.3,z:-5,s:.95,ry:.8,rx:.55},
+    ()=>mobile()?{x:0,y:3.4,z:-5,s:.5,ry:-.2,rx:.12}:{x:3.4,y:.3,z:0,s:.95,ry:-.32,rx:.12},
+    ()=>mobile()?{x:0,y:0,z:-6,s:.6,ry:0,rx:0}:{x:0,y:.6,z:-7,s:.9,ry:0,rx:0},
+    ()=>mobile()?{x:0,y:3,z:-7,s:.55,ry:0,rx:.3}:{x:.6,y:.9,z:-9,s:.85,ry:0,rx:.3},
+    ()=>mobile()?{x:0,y:3.2,z:-7,s:.6,ry:0,rx:.9}:{x:0,y:2.7,z:-7,s:1,ry:0,rx:.95},
+    ()=>mobile()?{x:0,y:3.6,z:-8,s:.6,ry:0,rx:0}:{x:4.2,y:.2,z:-5,s:.95,ry:-.35,rx:0},
+  ];
+
+  /* ---------- the pieces (instanced) ---------- */
+  const pieceG=new THREE.BoxGeometry(.2,.2,.2);
+  const pieceM=new THREE.MeshStandardMaterial({roughness:.35,metalness:.45,emissive:0x0b1a30,emissiveIntensity:1});
+  const pieces=new THREE.InstancedMesh(pieceG,pieceM,N);
+  pieces.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  root.add(pieces);
+  // a few large frames that outline the pieces' current shape
+  const P=Array.from({length:N},()=>({d:rnd(),arc:V(rnd()-.5,rnd()-.5,rnd()-.5).normalize().multiplyScalar(1+rnd()*2.2),rot:V(rnd()*6,rnd()*6,rnd()*6),spin:V(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(4),sz:.6+rnd()*.8}));
+  const dummy=new THREE.Object3D(),pa=new THREE.Vector3(),colA=new THREE.Color(),colB=new THREE.Color();
+  for(let i=0;i<N;i++)pieces.setColorAt(i,F[0].col(i,state));
+
+  /* ---------- the world: a tunnel the camera flies through ---------- */
+  const D=16, SECTIONS=7, LEN=D*(SECTIONS-1)+40;           // world units per section
+  const world=new THREE.Group();scene.add(world);
+  const PAL=[0x38bdf8,0xa78bfa,0x34d399,0x5ea8ff];
+  const big=innerWidth<700?.75:1;
+  // tunnel frames: hexagons and squares you pass through
+  const frames=[];
+  for(let z=10,i=0;z>-LEN;z-=7,i++){
+    const hex=i%2===0;
+    const g=new THREE.TorusGeometry(hex?10.5:12,hex?.03:.02,4,hex?6:4);
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:PAL[i%4],transparent:true,opacity:.35,fog:true}));
+    m.position.z=z;m.rotation.z=hex?0:Math.PI/4;m.userData={base:m.rotation.z,dir:i%2?1:-1};world.add(m);frames.push(m);
+  }
+  // floating shapes all through the tunnel
+  const GEOS=[()=>new THREE.IcosahedronGeometry(1.2*big,0),()=>new THREE.TorusKnotGeometry(.8*big,.24*big,100,12),()=>new THREE.OctahedronGeometry(1.1*big,0),
+    ()=>new THREE.DodecahedronGeometry(1.1*big,0),()=>new THREE.TorusGeometry(1*big,.16*big,12,48),()=>new THREE.TetrahedronGeometry(1.2*big,0),
+    ()=>new THREE.ConeGeometry(.85*big,1.7*big,6),()=>new THREE.CylinderGeometry(.75*big,.75*big,1.5*big,6),()=>new THREE.BoxGeometry(1.4*big,1.4*big,1.4*big)];
+  const shapes=[];
+  const nShapes=innerWidth<700?26:44;
+  for(let i=0;i<nShapes;i++){
+    const geo=GEOS[i%GEOS.length](),c=PAL[i%4];
+    const g=new THREE.Group();
+    g.add(new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({color:0x0e1d33,metalness:.3,roughness:.15,clearcoat:1,transparent:true,opacity:.35,emissive:c,emissiveIntensity:.1})));
+    g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,20),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.6})));
+    const a=rnd()*Math.PI*2,r=5.5+rnd()*5;
+    g.position.set(Math.cos(a)*r*1.25,Math.sin(a)*r*.75,8-rnd()*LEN);
+    const sc=.6+rnd()*1.1;g.scale.setScalar(sc);
+    g.userData={spin:V(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(1.2),bob:rnd()*6,y:g.position.y};
+    world.add(g);shapes.push(g);
+  }
+  // data streams: light streaks running along the tunnel
+  const nStreak=innerWidth<700?70:140,sp=new Float32Array(nStreak*6),streakData=[];
+  for(let i=0;i<nStreak;i++){const a=rnd()*Math.PI*2,r=4+rnd()*8;streakData.push({x:Math.cos(a)*r*1.3,y:Math.sin(a)*r*.8,z:10-rnd()*LEN,l:1.5+rnd()*4,v:6+rnd()*14})}
+  const streakGeo=new THREE.BufferGeometry();streakGeo.setAttribute('position',new THREE.BufferAttribute(sp,3));
+  const streaks=new THREE.LineSegments(streakGeo,new THREE.LineBasicMaterial({color:0x7cc4ff,transparent:true,opacity:.45,blending:THREE.AdditiveBlending}));
+  world.add(streaks);
+  // binary particle field filling the tunnel
+  function glyph(ch){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.font='600 46px JetBrains Mono, monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,32,34);return new THREE.CanvasTexture(c)}
+  const fields=[];
+  ['0','1'].forEach((ch,k)=>{
+    const n=innerWidth<700?700:1500,pos=new Float32Array(n*3);
+    for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,r=3+rnd()*15;pos[i*3]=Math.cos(a)*r*1.3;pos[i*3+1]=Math.sin(a)*r*.8;pos[i*3+2]=14-rnd()*(LEN+20)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    const p=new THREE.Points(g,new THREE.PointsMaterial({size:.3,map:glyph(ch),transparent:true,opacity:.5,depthWrite:false,color:k?0x7cc4ff:0x8fa3c4,blending:THREE.AdditiveBlending}));
+    world.add(p);fields.push(p);
+  });
+  // floor and ceiling lattices running the full length
+  const grids=[-8.2,7].map((y,i)=>{const g=new THREE.GridHelper(LEN+60,Math.round((LEN+60)/2),0x1d3a63,0x12243f);g.scale.x=.5;g.position.set(0,y,-LEN/2+10);g.material.transparent=true;g.material.opacity=i?.12:.28;world.add(g);return g});
+
+  /* ---------- tesseracts: 4D hypercubes rotating through the 4th dimension ---------- */
+  const TV=[];for(let i=0;i<16;i++)TV.push([(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1,(i&8)?1:-1]);
+  const TE=[];for(let i=0;i<16;i++)for(let j=i+1;j<16;j++){const d=i^j;if((d&(d-1))===0)TE.push([i,j])}
+  const tesseracts=[];
+  for(let k=0;k<SECTIONS;k++){
+    const pos=new Float32Array(TE.length*6),geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    const c=PAL[k%4];
+    const lines=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.85}));
+    const nodes=new THREE.InstancedMesh(new THREE.SphereGeometry(.09,10,10),new THREE.MeshBasicMaterial({color:0xe0f2fe}),16);
+    const g=new THREE.Group();g.add(lines,nodes);
+    const side=k%2?1:-1;g.position.set(side*(innerWidth<700?5:8.5),(k%3-1)*2.2,-k*D-9);g.scale.setScalar(1.25*big);
+    g.userData={pos,geo,nodes,ph:k*1.3};world.add(g);tesseracts.push(g);
+  }
+  const t4=new THREE.Matrix4(),tmpV=new THREE.Vector3();
+  function updateTesseract(g,a){
+    const u=g.userData,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(a*.7),sb=Math.sin(a*.7),P3=[];
+    for(const v of TV){
+      let [x,y,z,w]=v;
+      let x1=x*ca-w*sa,w1=x*sa+w*ca;              // XW rotation
+      let y1=y*cb-w1*sb,w2=y*sb+w1*cb;            // YW rotation
+      const k=1.6/(2.6-w2);                       // 4D → 3D perspective
+      P3.push([x1*k,y1*k,z*k]);
+    }
+    TE.forEach(([i,j],e)=>u.pos.set([...P3[i],...P3[j]],e*6));u.geo.attributes.position.needsUpdate=true;
+    P3.forEach((p,i)=>{t4.makeTranslation(p[0],p[1],p[2]);u.nodes.setMatrixAt(i,t4)});u.nodes.instanceMatrix.needsUpdate=true;
+  }
+
+  /* ---------- data city: towers on the tunnel floor ---------- */
+  const COLS=innerWidth<700?15:29,ROWSTEP=1.7,ROWS=Math.floor((LEN+20)/ROWSTEP);
+  const city=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,1,.6),new THREE.MeshStandardMaterial({roughness:.5,metalness:.6,emissive:0x02060c}),COLS*ROWS);
+  city.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const cityXZ=[];
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const x=(c-(COLS-1)/2)*1,z=14-r*ROWSTEP;cityXZ.push([x,z,rnd()]);
+    const col=new THREE.Color(PAL[(c+r)%3]).lerp(new THREE.Color(0x0a1526),.78+rnd()*.17);city.setColorAt(cityXZ.length-1,col);
+  }
+  {const d=new THREE.Object3D();cityXZ.forEach(([x,z,r],i)=>{const h=.2+r*.8;d.position.set(x,-8.2+h/2,z);d.scale.set(1,h,1);d.updateMatrix();city.setMatrixAt(i,d.matrix)})}
+  world.add(city);
+
+  /* ---------- plexus network around the camera ---------- */
+  const NN=innerWidth<700?70:140,net=[];
+  for(let i=0;i<NN;i++)net.push({p:V((rnd()-.5)*26,(rnd()-.5)*15,-10+rnd()*14),v:V(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(.35)});
+  const MAXSEG=NN*8,netPos=new Float32Array(MAXSEG*6),netCol=new Float32Array(MAXSEG*6);
+  const netGeo=new THREE.BufferGeometry();netGeo.setAttribute('position',new THREE.BufferAttribute(netPos,3));netGeo.setAttribute('color',new THREE.BufferAttribute(netCol,3));
+  const netLines=new THREE.LineSegments(netGeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false}));
+  const netPtsPos=new Float32Array(NN*3),netPtsGeo=new THREE.BufferGeometry();netPtsGeo.setAttribute('position',new THREE.BufferAttribute(netPtsPos,3));
+  const netPts=new THREE.Points(netPtsGeo,new THREE.PointsMaterial({color:0xbfe1ff,size:.09,transparent:true,opacity:.9}));
+  const netGroup=new THREE.Group();netGroup.add(netLines,netPts);rig.add(netGroup);
+  const netC=new THREE.Color(0x5ea8ff);
+
+  /* ---------- satellites: shards orbiting the formation ---------- */
+  const NS=180,sats=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.07,0),new THREE.MeshStandardMaterial({color:0xe0f2fe,emissive:0x5ea8ff,emissiveIntensity:.8,metalness:.6,roughness:.3}),NS);
+  sats.instanceMatrix.setUsage(THREE.DynamicDrawUsage);root.add(sats);
+  const satData=Array.from({length:NS},(_,i)=>({o:i%3,a:rnd()*6.283,r:4.6+(i%3)*.8+rnd()*.3,s:.25+rnd()*.25}));
+  const orbitTilt=[new THREE.Euler(1.2,0,.2),new THREE.Euler(.3,.9,0),new THREE.Euler(-.8,.4,1.1)].map(e=>new THREE.Matrix4().makeRotationFromEuler(e));
+
+  // orbit rings
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(4.6,.008,6,200),new THREE.MeshBasicMaterial({color:0x5ea8ff,transparent:true,opacity:.3}));
+  ring.rotation.x=Math.PI/2.3;root.add(ring);
+  const ring2=new THREE.Mesh(new THREE.TorusGeometry(5.4,.005,6,200),new THREE.MeshBasicMaterial({color:0xa78bfa,transparent:true,opacity:.18}));
+  ring2.rotation.set(Math.PI/1.8,.4,0);root.add(ring2);
+
+  let composer=null,bloom=null;
+  if(THREE.EffectComposer&&THREE.UnrealBloomPass&&!reduce){
+    composer=new THREE.EffectComposer(renderer);
+    composer.addPass(new THREE.RenderPass(scene,cam));
+    bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),innerWidth<700?.55:.7,.45,.62);
+    composer.addPass(bloom);
+    if(THREE.GammaCorrectionShader)composer.addPass(new THREE.ShaderPass(THREE.GammaCorrectionShader));
+  }
+  function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+    if(composer){composer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1:1.5));composer.setSize(w,h)}}
+  addEventListener('resize',resize);resize();
+
+  const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  let t0=performance.now(),sf=state.f,prevSf=state.f,vel=0,glow=new Float32Array(6);
+  const ray=new THREE.Raycaster(),mouseNDC=new THREE.Vector2(),inv=new THREE.Matrix4(),lr=new THREE.Ray(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),0),hit=new THREE.Vector3();
+  const hudSec=document.getElementById('hudSec'),hudPos=document.getElementById('hudPos'),hudRot=document.getElementById('hudRot'),hudVel=document.getElementById('hudVel');
+  const NAMES=[...document.querySelectorAll('main section')].map(s=>s.id.toUpperCase());let hudT=0;
+  const sgn=(n,d=2)=>(n>=0?'+':'')+n.toFixed(d);
+
+  function frame(now){
+    const dt=Math.min(.05,(now-t0)/1000);t0=now;const t=now/1000;
+    // smoothed scroll position in "section units" — everything below is driven by it
+    sf=lerp(sf,state.f,1-Math.pow(.004,dt));
+    const k0=clamp(Math.floor(sf),0,F.length-1),k1=clamp(k0+1,0,F.length-1),fr=clamp(sf-k0);
+    const A=F[k0],B=F[k1];
+    // whole-group placement, plus a twist that only exists mid-transition
+    const la=L[k0](),lb=L[k1](),ef=ease(fr),tw=Math.sin(fr*Math.PI);
+    root.position.set(lerp(la.x,lb.x,ef),lerp(la.y,lb.y,ef),lerp(la.z,lb.z,ef));
+    root.scale.setScalar(lerp(la.s,lb.s,ef)*(1+tw*.08));
+    const idle=k0===0&&fr<.3?t*.12:0;
+    root.rotation.y=lerp(la.ry,lb.ry,ef)+tw*.9+state.mx*.3+(reduce?0:idle);
+    root.rotation.x=lerp(la.rx,lb.rx,ef)+tw*.25+state.my*.15;
+    // per-capability glow
+    for(let c=0;c<6;c++)glow[c]=lerp(glow[c],state.cap===c?1:0,1-Math.pow(.01,dt));
+
+    state.burst*=Math.pow(.03,dt);const kick=reduce?0:state.burst*Math.sin(state.burst*Math.PI);
+    // where the cursor hits the formation's plane, in the formation's own coordinates
+    let mp=null;
+    if(state.hover&&!reduce){
+      ray.setFromCamera(mouseNDC.set(state.mx,-state.my),cam);
+      inv.copy(root.matrixWorld).invert();
+      lr.copy(ray.ray).applyMatrix4(inv);
+      if(lr.intersectPlane(plane,hit))mp=hit;
+    }
+    for(let i=0;i<N;i++){
+      const p=P[i];
+      // each piece leaves at its own moment → pieces stream between shapes
+      const ti=ease(clamp((fr-p.d*.4)/.6));
+      const fly=Math.sin(ti*Math.PI);
+      pa.copy(A.pos[i]).lerp(B.pos[i],ti).addScaledVector(p.arc,fly*1.6);
+      // gentle breathing at rest
+      if(!reduce){pa.y+=Math.sin(t*1.3+i*.37)*.025;if(k0===0&&ti<.5)pa.addScaledVector(p.arc,Math.sin(t*.6+i)*.12*(1-ti*2))}
+      // capability module pop-out
+      if(k0===2||k1===2){const w=k0===2?1-ti:ti;const c=i%6;if(glow[c]>.01)pa.z+=glow[c]*.8*w}
+      if(kick>.001)pa.addScaledVector(p.arc,kick*.9);
+      if(mp){const dx=pa.x-mp.x,dy=pa.y-mp.y,d=Math.hypot(dx,dy);if(d<1.4&&d>1e-4){const f=(1.4-d)/1.4;pa.x+=dx/d*f*.9;pa.y+=dy/d*f*.9;pa.z+=f*.8}}
+      dummy.position.copy(pa);
+      const loose=(k0===0?1-ti:0)+fly;
+      dummy.rotation.set(p.rot.x*loose+(reduce?0:t*p.spin.x*.15*loose),p.rot.y*loose+(reduce?0:t*p.spin.y*.15*loose),p.rot.z*loose);
+      const sa=A.scale*(k0===0?p.sz:1),sb=B.scale*(k1===0?p.sz:1);
+      dummy.scale.setScalar(lerp(sa,sb,ti)*(1-fly*.35));
+      dummy.updateMatrix();pieces.setMatrixAt(i,dummy.matrix);
+      colA.copy(A.col(i,state));colB.copy(B.col(i,state));colA.lerp(colB,ti);
+      pieces.setColorAt(i,colA);
+    }
+    pieces.instanceMatrix.needsUpdate=true;pieces.instanceColor.needsUpdate=true;
+
+    // ---- 6 degrees of freedom: rig moves on x/y/z and turns on pitch/yaw/roll ----
+    vel=lerp(vel,(sf-prevSf)/Math.max(dt,.001),.08);prevSf=sf;
+    const v=clamp(vel,-3,3);
+    const mx=state.mx,my=state.my;
+    const sway=reduce?0:1;
+    // translation
+    rig.position.x=lerp(rig.position.x,Math.sin(sf*1.1)*1.4*sway+mx*.9,.08);
+    rig.position.y=lerp(rig.position.y,Math.cos(sf*.8)*.7*sway-my*.6,.08);
+    rig.position.z=-sf*D;
+    // rotation
+    rig.rotation.y=lerp(rig.rotation.y,-mx*.2+Math.sin(sf*.9)*.12*sway,.08);     // yaw
+    rig.rotation.x=lerp(rig.rotation.x,my*.12-v*.03*sway,.08);                     // pitch
+    rig.rotation.z=lerp(rig.rotation.z,(Math.sin(sf*1.3)*.08-v*.06)*sway+mx*.05,.08); // roll
+    const sy=sf;
+    frames.forEach((m,i)=>{m.rotation.z=m.userData.base+sy*.35*m.userData.dir+t*.03*m.userData.dir;
+      const dz=m.position.z-rig.position.z;m.material.opacity=clamp(.45-Math.abs(dz-4)/60,0,.45)+(Math.abs(dz-8)<4?.25*state.burst:0)});
+    shapes.forEach(g=>{const u=g.userData;g.rotation.x+=u.spin.x*dt*(1+Math.abs(v));g.rotation.y+=u.spin.y*dt*(1+Math.abs(v));g.rotation.z+=u.spin.z*dt*.5;
+      g.position.y=u.y+(reduce?0:Math.sin(t*.5+u.bob)*.35)});
+    streakData.forEach((d,i)=>{if(!reduce)d.z+=d.v*dt*(1+Math.abs(v)*2);if(d.z>rig.position.z+16)d.z-=LEN;sp.set([d.x,d.y,d.z,d.x,d.y,d.z+d.l*(1+Math.abs(v))],i*6)});
+    streakGeo.attributes.position.needsUpdate=true;
+    ring.rotation.z=sy*.8+t*.05;ring2.rotation.z=-sy*.6-t*.04;
+    ring.material.opacity=.12+tw*.25;
+    fields.forEach((f,i)=>{f.rotation.z=sy*(i?.06:-.05)});
+    // tesseracts rotate through 4D; faster when you scroll
+    tesseracts.forEach(g=>{g.userData.ph+=dt*(.45+Math.abs(v)*.8);updateTesseract(g,g.userData.ph);g.rotation.y+=dt*.15;g.rotation.x=Math.sin(t*.3+g.userData.ph)*.3});
+    // data city: wave of heights rolling along the tunnel, surging with speed
+    const near=rig.position.z;
+    for(let i=0;i<cityXZ.length;i++){
+      const [x,z,r]=cityXZ[i];
+      if(z>near+30||z<near-120){continue}
+      const h=.1+r*.4+Math.max(0,Math.sin(x*.55+t*1.2)+Math.cos(z*.35-t*1.6+sf*2))*(.55+Math.abs(v)*.6)+(Math.abs(x)>6?(Math.abs(x)-6)*.35*r:0);
+      dummy.position.set(x,-8.2+h/2,z);dummy.rotation.set(0,0,0);dummy.scale.set(1,h,1);dummy.updateMatrix();city.setMatrixAt(i,dummy.matrix);
+    }
+    city.instanceMatrix.needsUpdate=true;
+    // plexus: drift nodes, connect neighbours
+    let seg=0;
+    for(let i=0;i<NN;i++){const n=net[i];if(!reduce)n.p.addScaledVector(n.v,dt*(1+Math.abs(v)));
+      if(n.p.x<-13||n.p.x>13)n.v.x*=-1;if(n.p.y<-7.5||n.p.y>7.5)n.v.y*=-1;if(n.p.z<-10||n.p.z>4)n.v.z*=-1;netPtsPos.set([n.p.x,n.p.y,n.p.z],i*3)}
+    for(let i=0;i<NN&&seg<MAXSEG;i++)for(let j=i+1;j<NN&&seg<MAXSEG;j++){
+      const a=net[i].p,b=net[j].p,d=a.distanceTo(b);
+      if(d<3.4){const f=(1-d/3.4)*(.6+state.burst);netPos.set([a.x,a.y,a.z,b.x,b.y,b.z],seg*6);
+        netCol.set([netC.r*f,netC.g*f,netC.b*f,netC.r*f,netC.g*f,netC.b*f],seg*6);seg++}}
+    netGeo.setDrawRange(0,seg*2);netGeo.attributes.position.needsUpdate=true;netGeo.attributes.color.needsUpdate=true;netPtsGeo.attributes.position.needsUpdate=true;
+    // satellites
+    satData.forEach((d,i)=>{d.a+=dt*d.s*(1+Math.abs(v)*1.5);tmpV.set(Math.cos(d.a)*d.r,0,Math.sin(d.a)*d.r).applyMatrix4(orbitTilt[d.o]);
+      dummy.position.copy(tmpV);dummy.rotation.set(t*2+i,t*1.5,0);dummy.scale.setScalar(1);dummy.updateMatrix();sats.setMatrixAt(i,dummy.matrix)});
+    sats.instanceMatrix.needsUpdate=true;
+    if(bloom)bloom.strength=(innerWidth<700?.55:.7)+state.burst*.7+Math.abs(v)*.1;
+    // HUD readout (10×/s)
+    if((hudT+=dt)>.1&&hudSec){hudT=0;const k=Math.round(sf);
+      hudSec.textContent=String(k).padStart(2,'0')+' · '+(NAMES[k]||'');
+      hudPos.textContent=`${sgn(rig.position.x)} ${sgn(rig.position.y)} ${sgn(rig.position.z,1)}`;
+      const dg=r=>sgn(r*57.2958,1)+'°';hudRot.textContent=`${dg(rig.rotation.x)} ${dg(rig.rotation.y)} ${dg(rig.rotation.z)}`;
+      hudVel.style.width=Math.min(100,Math.abs(v)*45)+'%'}
+    cam.position.x=lerp(cam.position.x,mx*.4,.05);
+    cam.position.y=lerp(cam.position.y,-my*.3,.05);
+    cam.fov=lerp(cam.fov,42+Math.abs(v)*4,.08);cam.updateProjectionMatrix();
+    if(composer)composer.render();else renderer.render(scene,cam);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>

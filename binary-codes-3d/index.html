@@ -30,7 +30,7 @@ a{color:inherit;text-decoration:none}
   background:radial-gradient(120% 90% at 50% 50%,transparent 45%,rgba(4,9,17,.85) 100%)}
 main,header,footer{position:relative;z-index:2}
 main{overflow-x:clip}
-.hud{position:fixed;left:clamp(16px,3vw,40px);bottom:24px;z-index:6;font-size:.66rem;letter-spacing:.08em;color:var(--dim);pointer-events:none;
+.hud{position:fixed;right:clamp(16px,3vw,40px);bottom:24px;z-index:6;font-size:.66rem;letter-spacing:.08em;color:var(--dim);pointer-events:none;
   padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(7,16,29,.55);backdrop-filter:blur(8px);display:grid;gap:4px;min-width:230px}
 .hud::before,.hud::after{content:"";position:absolute;width:10px;height:10px;border:1px solid var(--accent)}
 .hud::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-top-left-radius:12px}
@@ -101,7 +101,7 @@ h3{font-size:1.18rem;font-weight:600;letter-spacing:-.01em}
 .scroll-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:10px}
 .scroll-hint span{width:1px;height:46px;background:linear-gradient(var(--accent),transparent);animation:drip 2.2s infinite}
 @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-.ticker{position:absolute;right:clamp(16px,4vw,48px);bottom:30px;font-size:.72rem;color:var(--dim);text-align:right}
+.ticker{display:none;position:absolute;right:clamp(16px,4vw,48px);bottom:30px;font-size:.72rem;color:var(--dim);text-align:right}
 .ticker em{font-style:normal;color:var(--accent)}
 
 /* glass panels */
