@@ -1,0 +1,967 @@
+<title>Verde Watches Concept</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#0a1411; --bg-2:#10201a; --panel:rgba(14,30,24,.68); --line:rgba(216,195,160,.16);
+  --text:#f4efe6; --muted:#bdb6a8; --dim:#86948c;
+  --protect:#4fae84; --build:#d8c3a0; --automate:#c23a55; --gold:#c9a86a;
+  --accent:#d8c3a0; --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Jost,system-ui,sans-serif;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+/* ---------- 3D stage ---------- */
+#stage{position:fixed;inset:0;z-index:0;display:block;width:100%;height:100%}
+.stage-fallback{position:fixed;inset:0;z-index:0;background:
+  radial-gradient(60% 50% at 70% 40%,rgba(216,195,160,.18),transparent 70%),
+  radial-gradient(40% 40% at 20% 80%,rgba(52,211,153,.10),transparent 70%),var(--bg)}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 50%,transparent 45%,rgba(3,8,6,.85) 100%)}
+main,header,footer{position:relative;z-index:2}
+main{overflow-x:clip}
+:root{color-scheme:dark}
+.concept-bar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;
+  padding:7px max(16px,env(safe-area-inset-right,0px)) 7px max(16px,env(safe-area-inset-left,0px));padding-top:calc(7px + env(safe-area-inset-top,0px));
+  background:#f4efe6;color:#0a1411;font-size:.78rem;line-height:1.3;text-align:center}
+.concept-bar b{background:#0a1411;color:#f4efe6;padding:2px 8px;border-radius:999px;font-size:.7rem;letter-spacing:.04em}
+header{top:calc(32px + env(safe-area-inset-top,0px))}
+#scrollBar{top:calc(32px + env(safe-area-inset-top,0px))}
+@media (max-width:600px){.concept-bar span{font-size:.7rem}header{top:calc(62px + env(safe-area-inset-top,0px))}#scrollBar{top:calc(62px + env(safe-area-inset-top,0px))}.hero{padding-top:170px!important}}
+.rv{opacity:1!important;transform:none!important}
+.hud{position:fixed;right:clamp(16px,3vw,40px);bottom:24px;z-index:6;font-size:.66rem;letter-spacing:.08em;color:var(--dim);pointer-events:none;
+  padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(10,20,17,.55);backdrop-filter:blur(8px);display:grid;gap:4px;min-width:230px}
+.hud::before,.hud::after{content:"";position:absolute;width:10px;height:10px;border:1px solid var(--accent)}
+.hud::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-top-left-radius:12px}
+.hud::after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-bottom-right-radius:12px}
+.hud-row{display:grid;grid-template-columns:34px 1fr;align-items:center}
+.hud b{font-weight:500;color:#e9dcc0}
+.hud-bar{display:block;height:4px;border-radius:4px;background:rgba(216,195,160,.12);overflow:hidden}
+.hud-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--protect),var(--build),var(--automate))}
+@media (max-width:980px){.hud{display:none}}
+#scrollBar{position:fixed;top:0;left:0;right:0;height:2px;z-index:30;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--protect),var(--build),var(--automate))}
+
+/* ---------- nav ---------- */
+header{position:fixed;top:0;left:0;right:0;z-index:20;padding:18px clamp(16px,4vw,48px);
+  display:flex;align-items:center;justify-content:space-between;transition:background .3s,backdrop-filter .3s}
+header.scrolled{background:rgba(10,20,17,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.02em}
+.brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--build);color:var(--build);font-family:"Cormorant Garamond",serif;font-weight:700;font-size:1.2rem;font-style:italic}
+nav ul{display:flex;gap:30px;list-style:none;font-size:.88rem;color:var(--muted);font-weight:500}
+nav a:hover{color:var(--text)}
+.btn,.menu-btn{--rx:0deg;--ry:0deg;--lift:0px;--edge:6px;--px:50%;--py:50%;--edge-c:#7a5f33;--glow:rgba(216,195,160,.55);
+  position:relative;isolation:isolate;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+  transform:perspective(700px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(calc(var(--lift) * -1));
+  box-shadow:0 var(--edge) 0 var(--edge-c),0 calc(var(--edge) + 10px) 26px -8px var(--glow),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s cubic-bezier(.2,.8,.2,1),background .3s,border-color .3s}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:999px;font-weight:600;font-size:.9rem;
+  background:linear-gradient(135deg,#efe0bf,#c9a86a);color:#0a1411;border:0;overflow:hidden}
+.menu-btn{overflow:hidden}
+.btn::before,.menu-btn::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(120px circle at var(--px) var(--py),rgba(255,255,255,.55),transparent 60%);opacity:0;transition:opacity .25s;mix-blend-mode:soft-light}
+.btn:hover,.menu-btn:hover{--lift:3px;--edge:9px}
+.btn:hover::before,.menu-btn:hover::before{opacity:1}
+.btn.pressed,.menu-btn.pressed,.btn:active,.menu-btn:active{--lift:-5px;--edge:1px;transition-duration:.06s}
+.btn:focus-visible,.menu-btn:focus-visible{outline:2px solid #e6d3ad;outline-offset:4px}
+.btn.ghost{background:linear-gradient(180deg,rgba(22,44,36,.9),rgba(14,28,23,.9));color:var(--text);border:1px solid rgba(216,195,160,.25);
+  --edge-c:#08120e;--glow:rgba(0,0,0,.5);backdrop-filter:blur(8px)}
+.btn.ghost:hover{border-color:rgba(216,195,160,.5)}
+.btn:disabled{opacity:.6;cursor:default;--lift:-5px;--edge:1px}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(0);width:12px;height:12px;
+  border:2px solid rgba(255,255,255,.9);animation:ripple .65s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(14);opacity:0}}
+.shard{position:fixed;z-index:50;pointer-events:none;width:9px;height:9px;border-radius:2px;transform-style:preserve-3d;
+  animation:shard .9s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes shard{0%{transform:translate(-50%,-50%) perspective(400px) translate3d(0,0,0) rotate3d(1,1,0,0deg) scale(1);opacity:1}
+  100%{transform:translate(-50%,-50%) perspective(400px) translate3d(var(--dx),var(--dy),var(--dz)) rotate3d(var(--ax),var(--ay),.3,var(--rot)) scale(.2);opacity:0}}
+.nav-cta{padding:10px 18px}
+.menu-btn{display:none;background:linear-gradient(180deg,rgba(22,44,36,.95),rgba(14,28,23,.95));border:1px solid rgba(216,195,160,.25);color:var(--text);border-radius:12px;width:44px;height:44px;font-size:1.1rem;--edge-c:#08120e;--glow:rgba(0,0,0,.5)}
+
+/* ---------- layout ---------- */
+section{position:relative;perspective:1600px;padding:clamp(90px,14vh,160px) clamp(16px,6vw,96px);min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.wrap{max-width:1240px;width:100%;margin:0 auto;will-change:transform}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:22px}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor}
+h1{font-size:clamp(2.6rem,7.2vw,6.2rem);line-height:.98;font-weight:800;letter-spacing:-.035em}
+h2{font-size:clamp(2rem,4.4vw,3.6rem);line-height:1.05;font-weight:700;letter-spacing:-.025em;max-width:16ch}
+h3{font-size:1.18rem;font-weight:600;letter-spacing:-.01em}
+.lead{font-size:clamp(1.02rem,1.4vw,1.2rem);color:var(--muted);max-width:52ch;margin-top:24px}
+.grad{background:linear-gradient(100deg,#f4e7c8 0%,#c9a86a 55%,#4fae84 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* hero */
+.hero{min-height:100svh;padding-top:120px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
+.hero-meta{display:flex;gap:34px;margin-top:56px;color:var(--dim);font-size:.78rem}
+.hero-meta b{display:block;color:var(--text);font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
+.scroll-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:10px}
+.scroll-hint span{width:1px;height:46px;background:linear-gradient(var(--accent),transparent);animation:drip 2.2s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.ticker{display:none;position:absolute;right:clamp(16px,4vw,48px);bottom:30px;font-size:.72rem;color:var(--dim);text-align:right}
+.ticker em{font-style:normal;color:var(--accent)}
+
+/* glass panels */
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+
+/* about */
+.about .wrap{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end}
+.about-copy{padding:36px}
+.about-copy p{color:var(--muted)}
+.about-copy p+p{margin-top:16px}
+
+/* capabilities */
+.caps{min-height:auto}
+.caps-head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:56px}
+.caps-head p{color:var(--muted);max-width:44ch}
+.cap-list{display:grid;gap:18px;max-width:560px}
+.cap{position:relative;padding:28px 30px 28px 92px;cursor:pointer;transition:transform .35s,border-color .35s,background .35s;min-height:46vh;display:flex;flex-direction:column;justify-content:center}
+.cap .idx{position:absolute;left:28px;top:30px;font-size:.78rem;color:var(--dim)}
+.cap .tag{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--c);margin-bottom:8px}
+.cap h3{font-size:1.45rem;margin-bottom:10px}
+.cap p{color:var(--muted);font-size:.95rem}
+.cap ul{list-style:none;margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.cap li{font-size:.74rem;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.cap::before{content:"";position:absolute;left:28px;top:62px;bottom:30px;width:2px;border-radius:2px;background:linear-gradient(var(--c),transparent);opacity:.25;transition:opacity .35s}
+.cap.active{border-color:color-mix(in srgb,var(--c) 45%,transparent);background:rgba(18,40,32,.78);transform:translateX(10px)}
+.cap.active::before{opacity:1}
+.cap[data-group="protect"]{--c:var(--protect)}.cap[data-group="build"]{--c:var(--build)}.cap[data-group="automate"]{--c:var(--automate)}
+.cap-label{position:fixed;z-index:3;right:clamp(16px,5vw,80px);bottom:7vh;text-align:right;pointer-events:none;opacity:0;transition:opacity .4s}
+.cap-label.show{opacity:1}
+.cap-label .big{font-size:clamp(2.6rem,5.5vw,5rem);font-weight:800;letter-spacing:-.04em;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(216,195,160,.35)}
+.cap-label .small{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);margin-top:10px}
+
+/* principles */
+.principles .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:56px}
+.pr{padding:30px 26px;transition:transform .35s}
+.pr:hover{transform:translateY(-6px)}
+.pr .n{font-size:.78rem;color:var(--accent)}
+.pr h3{margin:44px 0 10px}
+.pr p{color:var(--muted);font-size:.92rem}
+
+/* delivery */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:64px;position:relative}
+.steps::before{content:"";position:absolute;left:0;right:0;top:19px;height:1px;background:linear-gradient(90deg,var(--protect),var(--build),var(--automate))}
+.step{padding-right:20px}
+.step .dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);font-size:.75rem;color:var(--accent);position:relative}
+.step h3{margin:24px 0 8px;font-size:1.05rem}
+.step p{color:var(--muted);font-size:.88rem}
+
+/* projects */
+.projects .rail{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px;perspective:1200px}
+.proj{padding:28px;min-height:260px;display:flex;flex-direction:column;justify-content:space-between;transform-style:preserve-3d;transition:transform .2s ease-out,border-color .3s}
+.proj:hover{border-color:rgba(216,195,160,.35)}
+.proj .k{font-size:.72rem;color:var(--dim);display:flex;justify-content:space-between}
+.proj h3{font-size:1.25rem;margin-top:60px;transform:translateZ(30px)}
+.proj p{color:var(--muted);font-size:.88rem;margin-top:10px;transform:translateZ(18px)}
+.proj .bar{height:3px;border-radius:3px;margin-top:22px;background:linear-gradient(90deg,var(--c),transparent)}
+.note{color:var(--dim);font-size:.8rem;margin-top:22px}
+
+/* contact */
+.contact .wrap{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start}
+.contact-details{margin-top:40px;display:grid;gap:18px}
+.contact-details div{display:flex;flex-direction:column}
+.contact-details span{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.contact-details a,.contact-details address{font-style:normal;font-size:1.05rem;margin-top:4px}
+form{padding:34px;display:grid;gap:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:grid;gap:7px;font-size:.78rem;color:var(--muted);font-weight:500}
+input,select,textarea{font:inherit;font-size:.95rem;color:var(--text);background:rgba(10,20,17,.6);border:1px solid var(--line);border-radius:12px;padding:13px 14px;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(216,195,160,.15)}
+select option{background:var(--bg-2)}
+textarea{min-height:120px;resize:vertical}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.8rem}
+.check input{width:auto;margin-top:3px;accent-color:var(--accent)}
+.form-ok{display:none;padding:14px;border-radius:12px;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35);color:#a7f3d0;font-size:.9rem}
+
+footer{padding:40px clamp(16px,6vw,96px);border-top:1px solid var(--line);background:rgba(10,20,17,.85);color:var(--dim);font-size:.82rem}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* progress rail */
+.rail-progress{position:fixed;left:clamp(10px,2vw,26px);top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:12px}
+.rail-progress a{width:8px;height:8px;border-radius:50%;border:1px solid var(--dim);transition:all .3s}
+.rail-progress a.on{background:var(--accent);border-color:var(--accent);height:22px;border-radius:6px}
+
+@media (max-width:980px){
+  #stage{opacity:.6}
+  nav ul{display:none}
+  .menu-btn{display:block}
+  nav.open ul{display:flex;flex-direction:column;position:absolute;top:72px;left:16px;right:16px;padding:22px;gap:18px;background:rgba(16,32,26,.96);border:1px solid var(--line);border-radius:16px}
+  .nav-cta{display:none}
+  .hero .wrap,.about .wrap,.contact .wrap{grid-template-columns:1fr}
+  .principles .grid{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr;gap:28px}
+  .steps::before{left:19px;right:auto;top:0;bottom:0;width:1px;height:auto;background:linear-gradient(var(--protect),var(--build),var(--automate))}
+  .step{display:grid;grid-template-columns:40px 1fr;column-gap:18px}
+  .step h3{margin:6px 0 4px}.step p{grid-column:2}
+  .projects .rail{grid-template-columns:1fr}
+  .cap-label,.rail-progress{display:none}
+  .cap{min-height:auto;padding:26px 22px 26px 64px}
+  .cap .idx{left:20px}.cap::before{left:22px}
+  .cap.active{transform:none}
+  .cap-list{max-width:none}
+  .ticker{display:none}
+}
+@media (max-width:560px){
+  .principles .grid,.row{grid-template-columns:1fr}
+  .hero-meta{gap:22px}
+  form,.about-copy{padding:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .scroll-hint span{animation:none}
+}
+
+
+/* ---------- Verde retail sections ---------- */
+h1,h2,.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.01em}
+h1{font-size:clamp(3rem,7vw,6rem);line-height:.98}
+h2{font-size:clamp(2.2rem,4.6vw,3.8rem);line-height:1.02}
+.brand{font-family:"Cormorant Garamond",serif;font-size:1.35rem;font-weight:600;letter-spacing:.02em}
+.promo{position:relative;z-index:21}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chips span{font-size:.8rem;padding:7px 13px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(14,30,24,.5)}
+.chips span.pop{border-color:rgba(216,195,160,.5);color:var(--text)}
+.ticks{list-style:none;display:grid;gap:10px;margin-top:20px}
+.ticks li{display:flex;gap:10px;font-size:.95rem}
+.ticks li::before{content:"◆";color:var(--build);font-size:.7rem;margin-top:5px}
+.brands .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:50px;align-items:center}
+.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:48px}
+.product{padding:16px 16px 18px;display:flex;flex-direction:column;gap:6px;position:relative;transition:transform .3s,border-color .3s}
+.product:hover{transform:translateY(-6px);border-color:rgba(216,195,160,.4)}
+.product .art{aspect-ratio:1/1;border-radius:12px;background:radial-gradient(70% 70% at 50% 40%,rgba(216,195,160,.14),rgba(10,20,17,.2));display:grid;place-items:center;margin-bottom:8px}
+.product .art svg{width:72%;height:auto;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+.product .brandn{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--build)}
+.product h3{font-size:.95rem;font-weight:500;line-height:1.35;min-height:2.7em}
+.product .price{font-weight:600;font-size:1.05rem;white-space:nowrap}
+.product .row2{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.heart{width:38px;height:38px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:1rem}
+.heart.on{background:linear-gradient(135deg,#c23a55,#8c1a2c);color:#fff;--edge-c:#4f0e19}
+.sale{position:absolute;top:14px;left:14px;background:var(--automate);color:#fff;font-size:.68rem;font-weight:600;padding:3px 9px;border-radius:999px;z-index:1}
+.coll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:44px;border-top:1px solid var(--line)}
+.coll a{display:flex;justify-content:space-between;align-items:baseline;padding:18px 4px;border-bottom:1px solid var(--line);font-family:"Cormorant Garamond",serif;font-size:clamp(1.5rem,2.6vw,2.2rem);transition:padding .3s,color .3s}
+.coll a span{font-family:Jost,sans-serif;font-size:.8rem;color:var(--dim)}
+.coll a:hover{padding-left:16px;color:var(--build)}
+.heritage .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:50px;align-items:center}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:34px}
+.fact{padding:22px}
+.fact b{display:block;font-family:"Cormorant Garamond",serif;font-size:clamp(2.2rem,4vw,3.2rem);font-weight:600;line-height:1;color:var(--build)}
+.fact span{display:block;color:var(--muted);font-size:.85rem;margin-top:8px}
+.stores-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:48px}
+.store{padding:22px}
+.store h3{font-family:"Cormorant Garamond",serif;font-size:1.35rem;font-weight:600}
+.store p{color:var(--muted);font-size:.86rem;margin-top:6px}
+.store .tag{display:inline-block;margin-top:12px;font-size:.7rem;color:var(--protect);border:1px solid rgba(79,174,132,.4);border-radius:999px;padding:3px 9px}
+.offer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:50px;align-items:center}
+.code{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:30px}
+.code b{font-family:"IBM Plex Mono",monospace;font-size:1.5rem;letter-spacing:.12em;padding:12px 20px;border:1px dashed var(--build);border-radius:12px;color:var(--build)}
+.news{padding:30px;display:grid;gap:14px}
+@media (max-width:1100px){.products,.stores-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:980px){.brands .wrap,.heritage .wrap,.offer .wrap{grid-template-columns:1fr}.coll{grid-template-columns:1fr}}
+@media (max-width:420px){.products{gap:10px}.product{padding:12px}.product h3{font-size:.85rem}}
+</style>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="vignette"></div>
+<div id="scrollBar"></div>
+<div class="concept-bar" role="note"><b>Design concept</b><span>3D retail website proposal for Verde Watches (verdewatches.al) · not the live store · bag, wishlist and sign-up are demos</span></div>
+<div class="hud mono" id="hud" aria-hidden="true">
+  <div class="hud-row"><span>SEC</span><b id="hudSec">00 · HERO</b></div>
+  <div class="hud-row"><span>POS</span><b id="hudPos">+0.00 +0.00 +0.00</b></div>
+  <div class="hud-row"><span>ROT</span><b id="hudRot">+0.0° +0.0° +0.0°</b></div>
+  <div class="hud-row"><span>VEL</span><i class="hud-bar"><i id="hudVel"></i></i></div>
+</div>
+
+<header id="top">
+  <a href="#hero" class="brand" aria-label="Verde Watches home">
+    <span class="brand-mark">V</span>
+    Verde Watches
+  </a>
+  <nav id="nav">
+    <ul>
+      <li><a href="#categories">Shop</a></li>
+      <li><a href="#brands">Brands</a></li>
+      <li><a href="#featured">Best deals</a></li>
+      <li><a href="#collections">Collections</a></li>
+      <li><a href="#stores">Our stores</a></li>
+    </ul>
+  </nav>
+  <a href="#featured" class="btn nav-cta">Bag · <span id="bagCount">0</span></a>
+  <button class="menu-btn" aria-label="Open menu" aria-expanded="false" id="menuBtn">☰</button>
+</header>
+
+<div class="rail-progress" id="railProgress"></div>
+
+<main>
+  <section class="hero" id="hero" data-scene="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">New collection</div>
+        <h1 class="rv">Set your<br><span class="grad">rhythm.</span></h1>
+        <p class="lead rv">A curated edit of authentic watches, jewelry and luxury accessories. Official distributor, trading in Albania since 1995.</p>
+        <div class="hero-actions rv">
+          <a href="#featured" class="btn">Shop men →</a>
+          <a href="#featured" class="btn ghost">Shop women</a>
+        </div>
+        <div class="hero-meta rv">
+          <div><b>1995</b>trading in Albania</div>
+          <div><b>54</b>brands in store</div>
+          <div><b>2 yrs</b>international warranty</div>
+        </div>
+      </div>
+      <div></div>
+    </div>
+    <div class="scroll-hint">The time in Tirana, in 3D<span></span></div>
+    <div class="ticker mono">Move to inspect · <em id="tick">10:10</em></div>
+  </section>
+
+  <section class="brands" id="brands" data-scene="assemble">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">Official distributor</div>
+        <h2 class="rv">Every piece genuine, every warranty honoured.</h2>
+        <p class="lead rv">Verde is an official distributor for brands from Montblanc, Longines and Tissot to G-Shock, so every product comes with the manufacturer's warranty.</p>
+      </div>
+      <div class="glass about-copy rv">
+        <div class="chips" style="margin-top:0"><span class="">Armani Exchange</span><span class="">Balmain</span><span class="">Bering</span><span class="">BOSS</span><span class="">Brosway</span><span class="">Calvin Klein</span><span class="">Candino</span><span class="pop">Casio</span><span class="">Cerruti 1881</span><span class="pop">Certina</span><span class="">Chiara Ferragni</span><span class="">Citizen</span><span class="">Daniel Wellington</span><span class="">Demetra</span><span class="pop">EDIFICE</span><span class="">Edox</span><span class="">Emporio Armani</span><span class="pop">Festina</span><span class="">Festina Swiss Made</span><span class="">Fossil</span><span class="pop">G-SHOCK</span><span class="">GC</span><span class="">Giovanni Raspini</span><span class="">Guess</span><span class="">HUGO BOSS</span><span class="">Jaguar</span><span class="">Just Cavalli</span><span class="">Karl Lagerfeld</span><span class="">Lacoste</span><span class="pop">Longines</span><span class="pop">Lotus</span><span class="">Lucien Rochat</span><span class="">Maserati</span><span class="">Michael Kors</span><span class="pop">Montblanc</span><span class="">Morellato</span><span class="">Orient</span><span class="">Orient Star</span><span class="">Philip Watch</span><span class="">Philipp Plein</span><span class="">Pianegonda</span><span class="">Poljot</span><span class="pop">PRO TREK</span><span class="">Rado</span><span class="">Raymond Weil</span><span class="">Roberto Cavalli</span><span class="">Rosato</span><span class="">S.T. Dupont</span><span class="">Saint Honoré</span><span class="">Sector</span><span class="">Swiss Military Hanowa</span><span class="pop">Tissot</span><span class="">Tommy Hilfiger</span><span class="">Versace</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="caps" id="categories" data-scene="caps">
+    <div class="wrap">
+      <div class="caps-head">
+        <div>
+          <div class="eyebrow rv">Shop by category</div>
+          <h2 class="rv">Six worlds under one roof.</h2>
+        </div>
+        <p class="rv">From everyday Casio to Montblanc writing instruments. Scroll through the categories and watch each one light up.</p>
+      </div>
+      <div class="cap-list" id="capList"></div>
+    </div>
+  </section>
+
+  <section class="featured" id="featured" data-scene="orbit">
+    <div class="wrap">
+      <div class="eyebrow rv">Featured · best deals</div>
+      <h2 class="rv">Picked for this week.</h2>
+      <div class="products" id="products"></div>
+      <p class="note rv">Products and prices as listed on verdewatches.al; product art is illustrative.</p>
+    </div>
+  </section>
+
+  <section class="collections" id="collections" data-scene="lattice">
+    <div class="wrap">
+      <div class="eyebrow rv">Popular collections</div>
+      <h2 class="rv">Icons worth knowing by name.</h2>
+      <div class="coll" id="coll"></div>
+    </div>
+  </section>
+
+  <section class="heritage" id="heritage" data-scene="lattice">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">About Verde</div>
+        <h2 class="rv">Our care continues long after you buy.</h2>
+        <p class="lead rv">Verde is a family of watch, jewelry and luxury accessory specialists. Our own service workshop at Verde Watches Bllok handles diagnosis, battery changes, pressure tests and brand repairs.</p>
+        <ul class="ticks rv">
+          <li>Genuine products with the full manufacturer warranty</li>
+          <li>Up to 2 years international warranty, depending on the brand</li>
+          <li>Keep your receipt and stamped warranty card for service</li>
+        </ul>
+      </div>
+      <div class="facts">
+        <div class="glass fact rv"><b>1995</b><span>trading in Albania</span></div>
+        <div class="glass fact rv"><b>8</b><span>locations across Tirana</span></div>
+        <div class="glass fact rv"><b>1</b><span>in-house service workshop</span></div>
+        <div class="glass fact rv"><b>2 yrs</b><span>international warranty</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stores" id="stores" data-scene="lattice">
+    <div class="wrap">
+      <div class="eyebrow rv">Our stores</div>
+      <h2 class="rv">Try it on in Tirana.</h2>
+      <p class="lead rv">In-store pickup is available at every location.</p>
+      <div class="stores-grid" id="storesGrid"></div>
+    </div>
+  </section>
+
+  <section class="offer" id="offer" data-scene="core">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">New here?</div>
+        <h2 class="rv">10% off your first order.</h2>
+        <p class="lead rv">Use the code at checkout on your first online order.</p>
+        <div class="code rv"><b>WELCOME10</b><button class="btn ghost" type="button" id="copyCode">Copy code</button></div>
+      </div>
+      <form class="glass news rv" id="form" novalidate>
+        <h3 class="serif" style="font-size:1.6rem">Join the list</h3>
+        <p style="color:var(--muted);font-size:.92rem">New arrivals, outlet drops and store events.</p>
+        <label>Email<input id="f-email" type="text" name="email" placeholder="Demo field"></label>
+        <label>I'm interested in
+          <select id="capSelect" name="cap"><option>Watches</option><option>Jewelry</option><option>Montblanc</option><option>Outlet</option></select>
+        </label>
+        <button class="btn" type="submit" style="justify-self:start">Subscribe (demo) →</button>
+        <div class="form-ok" id="formOk">Demo only: this concept form does not send or store anything.</div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> Verde Watches · Multi-brand watches, jewelry and luxury accessories</span>
+    <span>Design concept · not the live store</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/GammaCorrectionShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+/* ================= content ================= */
+const CAPS=[
+  {tag:"Watches",group:"protect",title:"Watches",desc:"Swiss classics, Japanese icons and fashion names, for men and women, from everyday Casio to Longines and Rado.",items:["Men","Women","Smart & digital","Outlet"]},
+  {tag:"Montblanc",group:"build",title:"Montblanc",desc:"The full Montblanc world: writing instruments, leather goods, watches and accessories.",items:["Meisterstück","StarWalker","Sartorial","Watches"]},
+  {tag:"Jewelry",group:"automate",title:"Jewelry",desc:"Bracelets, necklaces, rings and earrings from Italian houses and fashion labels.",items:["Bracelets","Necklaces","Rings","Earrings"]},
+  {tag:"Leather",group:"protect",title:"Leather",desc:"Wallets, card holders, belts and bags made to age well alongside your watch.",items:["Wallets","Card holders","Belts","Bags"]},
+  {tag:"Pens",group:"build",title:"Pens",desc:"Fountain pens, rollerballs and ballpoints, the gift that gets used every day.",items:["Fountain pens","Rollerballs","Ballpoints","Refills & ink"]},
+  {tag:"Lighters",group:"automate",title:"Lighters & accessories",desc:"Lighters, cufflinks and small luxuries for the finishing touch.",items:["Lighters","Cufflinks","Accessories","Gift ideas"]},
+];
+const PROJ=[];
+const GC={protect:0x3f9c6f,build:0xd8c3a0,automate:0xa3243b};
+// best deals, as listed on verdewatches.al
+const PRODUCTS=[
+  {b:"Balmain",n:"Balmain watch",p:43500,type:"analog",cs:"#d9b872",dial:"#151515",st:"#1b1b1b"},
+  {b:"Tommy Hilfiger",n:"Men's Black Bruce Leather Bracelet 2790654",p:5900,type:"bracelet",cs:"#c8c8c8",dial:"#222",st:"#141414"},
+  {b:"Casio",n:"Vintage Iconic Bluetooth® Step Tracker Watch 37.9mm",p:9500,type:"digital",cs:"#c9ced3",dial:"#9fb38e",st:"#b7bcc1"},
+  {b:"Casio",n:"Vintage Women's Watch",p:4900,type:"digital",cs:"#d9b872",dial:"#b8c49d",st:"#d4b36d"},
+  {b:"Casio",n:"Timeless Steel Black Dial Watch",p:4900,type:"analog",cs:"#c9ced3",dial:"#101418",st:"#b7bcc1"},
+  {b:"Casio",n:"Casio watch",p:4900,type:"analog",cs:"#c9ced3",dial:"#f1ede4",st:"#2b2b2b"},
+  {b:"Casio",n:"Classic 55mm",p:5100,type:"digital",cs:"#2b2b2b",dial:"#a9b897",st:"#1f1f1f"},
+  {b:"Casio",n:"Classic 37mm",p:6900,type:"analog",cs:"#c9ced3",dial:"#1d3a5c",st:"#b7bcc1"},
+];
+const COLLS=["Meisterstück","StarWalker","Sartorial","PR 100","Lotus Silver","Tesori","Desideri","Chakra"];
+const STORES=[["Bllok","Rruga Ibrahim Rugova","Service workshop"],["Abdyl Frashëri","Rruga Abdyl Frashëri nr. 9 · Mon–Sat 09:30–20:30","In-store pickup"],["Toptani Shop","Toptani Shopping Center, Rruga Abdi Toptani","In-store pickup"],["Coin","Coin, Tirana","In-store pickup"],["ETC Down Town","ETC Down Town, Tirana","In-store pickup"],["Libri Universitar","Libri Universitar, Tirana","In-store pickup"],["Ring Center","Ring Center, Tirana","In-store pickup"],["Toptan Lux","Toptan Lux, Tirana","In-store pickup"]];
+const lek=n=>n.toLocaleString('en-US')+' Lek';
+function watchSVG(p){
+  const lugs=`<rect x="62" y="6" width="36" height="52" rx="8" fill="${p.st}"/><rect x="62" y="142" width="36" height="52" rx="8" fill="${p.st}"/>`;
+  if(p.type==='bracelet')return `<svg viewBox="0 0 160 200" aria-hidden="true"><ellipse cx="80" cy="100" rx="62" ry="70" fill="none" stroke="${p.st}" stroke-width="16"/><ellipse cx="80" cy="100" rx="62" ry="70" fill="none" stroke="#3a3a3a" stroke-width="2" stroke-dasharray="6 8"/><rect x="62" y="22" width="36" height="22" rx="5" fill="${p.cs}"/></svg>`;
+  if(p.type==='digital')return `<svg viewBox="0 0 160 200" aria-hidden="true">${lugs}<rect x="34" y="46" width="92" height="108" rx="16" fill="${p.cs}"/><rect x="46" y="62" width="68" height="76" rx="8" fill="#111"/><rect x="52" y="82" width="56" height="34" rx="3" fill="${p.dial}"/><text x="80" y="106" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="17" fill="#1d2418" id="lcd">10:10</text></svg>`;
+  let ticks='';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;ticks+=`<line x1="${80+Math.sin(a)*34}" y1="${100-Math.cos(a)*34}" x2="${80+Math.sin(a)*40}" y2="${100-Math.cos(a)*40}" stroke="${p.dial==='#f1ede4'?'#222':'#e9dcc0'}" stroke-width="${i%3?2:3.5}"/>`}
+  return `<svg viewBox="0 0 160 200" aria-hidden="true">${lugs}<circle cx="80" cy="100" r="54" fill="${p.cs}"/><circle cx="80" cy="100" r="46" fill="${p.dial}"/>${ticks}<g class="hands"><line class="hh" x1="80" y1="100" x2="80" y2="76" stroke="${p.dial==='#f1ede4'?'#222':'#f4efe6'}" stroke-width="4" stroke-linecap="round"/><line class="mh" x1="80" y1="100" x2="80" y2="64" stroke="${p.dial==='#f1ede4'?'#222':'#f4efe6'}" stroke-width="3" stroke-linecap="round"/><line class="sh" x1="80" y1="106" x2="80" y2="62" stroke="#c23a55" stroke-width="1.5"/></g><circle cx="80" cy="100" r="3.5" fill="${p.cs}"/><rect x="132" y="94" width="8" height="12" rx="2" fill="${p.cs}"/></svg>`;
+}
+document.getElementById('products').innerHTML=PRODUCTS.map((p,i)=>`<article class="glass product rv">${i===0?'<span class="sale">Best deal</span>':''}<div class="art">${watchSVG(p)}</div><span class="brandn">${p.b}</span><h3>${p.n}</h3><div class="row2"><span class="price">${lek(p.p)}</span><button class="btn ghost heart" type="button" aria-pressed="false" aria-label="Add ${p.n} to wishlist">♡</button></div><button class="btn add" type="button" style="margin-top:10px;justify-content:center">Add to bag</button></article>`).join('');
+document.getElementById('coll').innerHTML=COLLS.map((c,i)=>`<a href="#featured">${c}<span>0${i+1}</span></a>`).join('');
+document.getElementById('storesGrid').innerHTML=STORES.map(s=>`<div class="glass store rv"><h3>${s[0]}</h3><p>${s[1]}</p><span class="tag">${s[2]}</span></div>`).join('');
+// live hands on product art
+function tickArt(){const d=new Date(),h=d.getHours()%12+d.getMinutes()/60,m=d.getMinutes()+d.getSeconds()/60,sec=d.getSeconds();
+  document.querySelectorAll('.product .hands').forEach(g=>{g.querySelector('.hh').setAttribute('transform',`rotate(${h*30} 80 100)`);g.querySelector('.mh').setAttribute('transform',`rotate(${m*6} 80 100)`);g.querySelector('.sh').setAttribute('transform',`rotate(${sec*6} 80 100)`)});
+  const t=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;document.querySelectorAll('#lcd').forEach(x=>x.textContent=t);const tk=document.getElementById('tick');if(tk)tk.textContent=t}
+tickArt();setInterval(tickArt,1000);
+// bag + wishlist (demo)
+let bag=0;const bagEl=document.getElementById('bagCount');
+document.querySelectorAll('.product .add').forEach(b=>b.addEventListener('click',()=>{bag++;bagEl.textContent=bag;b.textContent='Added ✓';setTimeout(()=>b.textContent='Add to bag',1400)}));
+document.querySelectorAll('.heart').forEach(b=>b.addEventListener('click',()=>{const on=b.classList.toggle('on');b.textContent=on?'♥':'♡';b.setAttribute('aria-pressed',on)}));
+document.getElementById('copyCode').addEventListener('click',e=>{const b=e.currentTarget;const done=()=>{b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy code',1500)};try{navigator.clipboard.writeText('WELCOME10').then(done,()=>{b.textContent='Code: WELCOME10'})}catch(_){b.textContent='Code: WELCOME10'}});
+
+const capList=document.getElementById('capList');
+CAPS.forEach((c,i)=>{
+  const el=document.createElement('article');
+  el.className='cap glass rv';el.dataset.group=c.group;el.dataset.i=i;
+  el.innerHTML=`<span class="idx mono">0${i+1}</span><div class="tag">${c.tag}</div><h3>${c.title}</h3><p>${c.desc}</p><ul>${c.items.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  capList.appendChild(el);
+});
+const rail=document.getElementById('projRail')||document.createElement('div');
+PROJ.forEach((p,i)=>{
+  rail.insertAdjacentHTML('beforeend',`<article class="glass proj rv" style="--c:var(--${p.g})"><div class="k mono"><span>P-0${i+1}</span><span>${p.k}</span></div><div><h3>${p.t}</h3><p>${p.d}</p><div class="bar"></div></div></article>`);
+});
+const capLabel=document.createElement('div');capLabel.className='cap-label';capLabel.innerHTML='<div class="big"></div><div class="small mono"></div>';document.body.appendChild(capLabel);
+
+/* ================= UI behaviour ================= */
+document.getElementById('yr').textContent=new Date().getFullYear();
+{const cb=document.querySelector('.concept-bar'),hd=document.getElementById('top'),sb=document.getElementById('scrollBar');const fit=()=>{const h=cb.offsetHeight+'px';hd.style.top=h;sb.style.top=h};fit();addEventListener('resize',fit)}
+const header=document.getElementById('top');
+const nav=document.getElementById('nav'),menuBtn=document.getElementById('menuBtn');
+menuBtn.onclick=()=>{const o=nav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',o)};
+nav.querySelectorAll('a').forEach(a=>a.onclick=()=>nav.classList.remove('open'));
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*70+'ms';io.observe(el)});
+
+const sections=[...document.querySelectorAll('main section')];
+const rp=document.getElementById('railProgress');
+sections.forEach(s=>rp.insertAdjacentHTML('beforeend',`<a href="#${s.id}" aria-label="${s.id}"></a>`));
+const dots=[...rp.children];
+
+// tilt on project cards
+document.querySelectorAll('.proj').forEach(c=>{
+  c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*10}deg) rotateX(${-y*10}deg)`});
+  c.addEventListener('pointerleave',()=>c.style.transform='');
+});
+
+document.getElementById('form').addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;f.reset();
+  document.getElementById('formOk').style.display='block';f.querySelector('button').disabled=true;
+});
+
+// binary ticker
+const tick=document.getElementById('tick');
+setInterval(()=>{tick.textContent=Array.from({length:8},()=>Math.random()>.5?1:0).join('')},450);
+
+/* ================= state from scroll ================= */
+const state={assemble:0,cap:-1,mode:'hero',mx:0,my:0,f:0,burst:0};
+const bar=document.getElementById('scrollBar');
+const capEls=[...document.querySelectorAll('.cap')];
+function onScroll(){
+  const y=scrollY,vh=innerHeight;
+  header.classList.toggle('scrolled',y>40);
+  // assemble progress: 0 at top, 1 by the end of the about section
+  const about=document.getElementById('brands');
+  state.assemble=Math.min(1,Math.max(0,y/(about.offsetTop+about.offsetHeight*.4)));
+  // current section
+  let cur=0;sections.forEach((s,i)=>{if(s.offsetTop-vh*.5<=y)cur=i});
+  state.mode=sections[cur].dataset.scene;
+  // continuous progress: 0 = hero centred, 1 = about centred, ...
+  const mid=y+vh/2,hold=sections.map(s=>{const h=Math.min(s.offsetHeight,vh)/2;return[s.offsetTop+h,s.offsetTop+s.offsetHeight-h]});
+  let f=0;for(let i=0;i<hold.length;i++){if(mid>=hold[i][0])f=i;if(i<hold.length-1&&mid>hold[i][1])f=i+Math.min(1,(mid-hold[i][1])/Math.max(1,hold[i+1][0]-hold[i][1]))}
+  state.f=f;
+  bar.style.transform=`scaleX(${y/Math.max(1,document.documentElement.scrollHeight-vh)})`;
+  dots.forEach((d,i)=>d.classList.toggle('on',i===cur));
+  // active capability = card closest to viewport centre
+  state.cap=-1;let best=1e9;
+  if(state.mode==='caps'){capEls.forEach((c,i)=>{const r=c.getBoundingClientRect();const d=Math.abs(r.top+r.height/2-vh/2);if(d<best&&d<vh*.45){best=d;state.cap=i}})}
+  capEls.forEach((c,i)=>c.classList.toggle('active',i===state.cap));
+  capLabel.classList.toggle('show',state.cap>=0);
+  if(state.cap>=0){capLabel.querySelector('.big').textContent=CAPS[state.cap].tag;capLabel.querySelector('.small').textContent=`module 0${state.cap+1} / 06`}
+}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
+addEventListener('pointermove',e=>{state.mx=e.clientX/innerWidth*2-1;state.my=e.clientY/innerHeight*2-1;state.hover=e.pointerType==='mouse'});
+document.addEventListener('pointerleave',()=>state.hover=false);
+capEls.forEach((c,i)=>c.addEventListener('click',()=>c.scrollIntoView({behavior:'smooth',block:'center'})));
+onScroll();
+
+
+/* ================= 3D buttons ================= */
+(function(){
+  const reduceBtn=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLS=['#d8c3a0','#c9a86a','#4fae84','#c23a55','#f4efe6'];
+  document.querySelectorAll('.btn,.menu-btn').forEach(b=>{
+    b.addEventListener('pointermove',e=>{
+      const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      b.style.setProperty('--px',x*100+'%');b.style.setProperty('--py',y*100+'%');
+      if(!reduceBtn){b.style.setProperty('--ry',(x-.5)*18+'deg');b.style.setProperty('--rx',(.5-y)*22+'deg')}
+    });
+    b.addEventListener('pointerleave',()=>{b.style.setProperty('--rx','0deg');b.style.setProperty('--ry','0deg');b.classList.remove('pressed')});
+    b.addEventListener('pointerdown',e=>{
+      b.classList.add('pressed');
+      const r=b.getBoundingClientRect();
+      const rp=document.createElement('span');rp.className='ripple';rp.style.left=(e.clientX-r.left)+'px';rp.style.top=(e.clientY-r.top)+'px';
+      b.appendChild(rp);setTimeout(()=>rp.remove(),700);
+    });
+    const release=()=>b.classList.remove('pressed');
+    b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);
+    b.addEventListener('click',e=>{
+      if(typeof state!=='undefined')state.burst=1;
+      if(reduceBtn)return;
+      const r=b.getBoundingClientRect(),cx=e.clientX||r.left+r.width/2,cy=e.clientY||r.top+r.height/2;
+      for(let i=0;i<14;i++){
+        const s=document.createElement('span');s.className='shard';
+        const a=Math.random()*Math.PI*2,d=40+Math.random()*70;
+        s.style.cssText=`left:${cx}px;top:${cy}px;background:${COLS[i%COLS.length]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-20}px;--dz:${(Math.random()*160-40)}px;--ax:${Math.random()};--ay:${Math.random()};--rot:${200+Math.random()*400}deg;animation-delay:${Math.random()*40}ms`;
+        document.body.appendChild(s);setTimeout(()=>s.remove(),1000);
+      }
+    });
+    b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),140)}});
+  });
+})();
+
+/* ================= 6DoF content + device tilt ================= */
+(function(){
+  const reduceUI=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // phones: tilt the device to steer
+  function onOri(e){if(e.gamma==null)return;state.mx=Math.max(-1,Math.min(1,e.gamma/30));state.my=Math.max(-1,Math.min(1,(e.beta-45)/30))}
+  addEventListener('deviceorientation',onOri);
+  addEventListener('pointerdown',function ask(){
+    if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().catch(()=>{});
+    removeEventListener('pointerdown',ask);
+  });
+  if(reduceUI)return;
+  // every section's content swings in 3D as it enters and leaves the screen
+  const wraps=[...document.querySelectorAll('main section > .wrap')];
+  let sm=0,sy=0;
+  function loop(){
+    const vh=innerHeight;sm+=(state.mx-sm)*.06;sy+=(state.my-sy)*.06;
+    wraps.forEach(w=>{
+      const r=w.getBoundingClientRect();let p=0;
+      if(r.top>vh*.5)p=(r.top-vh*.5)/vh;else if(r.bottom<vh*.5)p=(r.bottom-vh*.5)/vh;
+      p=Math.max(-1.2,Math.min(1.2,p));
+      w.style.transform=`rotateX(${-p*16+sy*-2}deg) rotateY(${sm*3}deg) rotateZ(${p*1.6}deg) translate3d(${sm*-8}px,0,${-Math.abs(p)*240}px)`;
+    });
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+/* ================= Three.js scene ================= */
+(function(){
+  const canvas=document.getElementById('stage');
+  let renderer;
+  try{ if(!window.THREE) throw 0; renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true}); }
+  catch(e){ canvas.remove(); document.body.insertAdjacentHTML('afterbegin','<div class="stage-fallback"></div>'); return; }
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  const scene=new THREE.Scene();
+  const BG=new THREE.Color(0x0a1411).convertSRGBToLinear();scene.fog=new THREE.FogExp2(BG,.034);scene.background=BG;
+  const rig=new THREE.Group();scene.add(rig);
+  const cam=new THREE.PerspectiveCamera(42,1,.1,260);
+  cam.position.set(0,0,14);rig.add(cam);
+
+  scene.add(new THREE.AmbientLight(0xc8c0a8,.6));
+  const key=new THREE.DirectionalLight(0xffffff,1.15);key.position.set(5,8,6);rig.add(key);rig.add(key.target);
+  const rim=new THREE.PointLight(0xc9a86a,2.4,40);rim.position.set(-6,-3,5);rig.add(rim);
+  const rim2=new THREE.PointLight(0xa3243b,1.4,40);rim2.position.set(6,-4,-3);rig.add(rim2);
+  const rim3=new THREE.PointLight(0xd8c3a0,1.2,40);rim3.position.set(0,6,2);rig.add(rim3);
+
+  const root=new THREE.Group();rig.add(root);
+
+  /* ---------- rnd helpers ---------- */
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const C={gold:new THREE.Color(0xc9a86a),black:new THREE.Color(0x15201b),strap:new THREE.Color(0x1f3a2d),protect:new THREE.Color(0x3f9c6f),build:new THREE.Color(0xd8c3a0),automate:new THREE.Color(0xa3243b),accent:new THREE.Color(0xc9a86a),dim:new THREE.Color(0x22352c),white:new THREE.Color(0xfff8ea)};
+  const GROUPS=['protect','build','automate','protect','build','automate'];
+
+  /* ---------- formations: one per section ---------- */
+  const N=729;
+  const F=[]; // each: {pos:[V], col:(i,ctx)=>Color, scale:number}
+  // helper: any list of {p,c} points → exactly N pieces
+  function fit(list){const pos=[],col=[];for(let i=0;i<N;i++){const k=Math.floor(i*list.length/N);let p=list[k].p.clone();if(N>list.length&&i>0&&Math.floor((i-1)*list.length/N)===k)p.add(V((rnd()-.5)*.08,(rnd()-.5)*.08,(rnd()-.5)*.08));pos.push(p);col.push(list[k].c)}return{pos,colA:col}}
+  const circ=(n,r,z,c,y0=0,x0=0)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2;return{p:V(x0+Math.cos(a)*r,y0+Math.sin(a)*r,z),c}});
+  // 0 HERO — a watch whose hands show the real time
+  const W=[];
+  W.push(...circ(90,2.25,0,'build'),...circ(90,2.05,.12,'build'));                 // case + bezel
+  for(let i=0;i<60;i++){const a=i/60*Math.PI*2;W.push({p:V(Math.cos(a)*1.88,Math.sin(a)*1.88,.05),c:i%5?'dim':'gold'})}
+  for(let h=0;h<12;h++){const a=h/12*Math.PI*2;for(let k=0;k<4;k++)W.push({p:V(Math.cos(a)*(1.5+k*.08),Math.sin(a)*(1.5+k*.08),.08),c:'gold'})}
+  for(let r=0;r<6;r++)W.push(...circ(45,.28+r*.2,-.06,'protect'));                    // green sunburst dial
+  for(let k=0;k<6;k++)W.push({p:V(2.42+(k%2)*.14,(Math.floor(k/2)-1)*.12,0),c:'build'}); // crown
+  for(const sgn of[1,-1])for(let r=0;r<8;r++)for(let c=0;c<8;c++)W.push({p:V((c-3.5)*.17,sgn*(2.3+r*.19),-.1),c:'strap'});
+  const HAND0=W.length;const HANDS=[{len:1.0,n:8,c:'white'},{len:1.5,n:12,c:'white'},{len:1.75,n:14,c:'automate'}];
+  HANDS.forEach(h=>{for(let k=0;k<h.n;k++)W.push({p:V(0,(k+1)/h.n*h.len,.25),c:h.c})});
+  for(let k=0;k<3;k++)W.push({p:V(0,0,.3+k*.05),c:'gold'});
+  const watchLen=W.length;
+  // the watch must use exactly N pieces with hands kept one-to-one, so pad the dial
+  while(W.length<N){const a=rnd()*Math.PI*2,r=.25+rnd()*1.2;W.splice(HAND0,0,{p:V(Math.cos(a)*r,Math.sin(a)*r,-.06),c:'protect'})}
+  const HAND_START=N-(watchLen-HAND0);
+  F.push({pos:W.map(w=>w.p),cols:W.map(w=>w.c),scale:.72,col:null});
+  const handIdx=[];{let o=HAND_START;HANDS.forEach(h=>{handIdx.push([o,h]);o+=h.n})}
+  function setHands(){const d=new Date(),hh=(d.getHours()%12+d.getMinutes()/60)/12,mm=(d.getMinutes()+d.getSeconds()/60)/60,ss=(d.getSeconds()+d.getMilliseconds()/1000)/60;
+    [hh,mm,ss].forEach((f,j)=>{const a=Math.PI/2-f*Math.PI*2,[o,h]=handIdx[j];for(let k=0;k<h.n;k++){const r=(k+1)/h.n*h.len;F[0].pos[o+k].set(Math.cos(a)*r,Math.sin(a)*r,.22+j*.06)}})}
+  setHands();
+  // 1 BRANDS — a brilliant-cut diamond
+  const D1=[];const facet=(n,r,y,c)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2,q=Math.cos(Math.PI/16)/Math.cos(((a%(Math.PI/8))-Math.PI/16));return{p:V(Math.cos(a)*r*q,y,Math.sin(a)*r*q),c}});
+  for(let k=0;k<=5;k++){const t=k/5;D1.push(...facet(Math.round(48-t*16),1.9-t*.85,.35+t*.7,k%2?'white':'build'))}
+  for(let r=0;r<4;r++)D1.push(...facet(8+r*8,r*.26,1.05,'white'));
+  for(let k=1;k<=12;k++){const t=k/12;D1.push(...facet(Math.max(4,Math.round(48*(1-t))),1.9*(1-t),.35-t*2.2,k%3?'white':'protect'))}
+  F.push(fit(D1));F[1].scale=.8;
+  // 2 CATEGORIES — six modules (one per category)
+  F.push({pos:Array.from({length:N},(_,i)=>{const c=i%6,j=Math.floor(i/6);return V(((c%3)-1)*1.55+(j%5-2)*.2,(c<3?.8:-.8)+(Math.floor(j/5)%5-2)*.2,(Math.floor(j/25)-2)*.2)}),
+    col:(i,ctx)=>{const c=i%6;const base=C[GROUPS[c]];if(ctx.cap<0)return base;return c===ctx.cap?C.white.clone().lerp(base,.35):base.clone().lerp(C.dim,.7)},scale:.85});
+  // 3 FEATURED — a ring with a stone
+  const R3=[];for(let u=0;u<60;u++)for(let v=0;v<9;v++){const a=u/60*Math.PI*2,b2=v/9*Math.PI*2,R=1.9,r=.22;R3.push({p:V((R+r*Math.cos(b2))*Math.cos(a),(R+r*Math.cos(b2))*Math.sin(a)-.4,r*Math.sin(b2)),c:'gold'})}
+  for(let k=0;k<=6;k++){const t=k/6;R3.push(...facet(Math.round(20-t*12),.55-t*.25,0,'white').map(o=>({p:V(o.p.x,o.p.z*0+1.85+t*.35,o.p.z),c:o.c})))}
+  for(let k=1;k<=6;k++){const t=k/6;R3.push(...facet(Math.max(4,Math.round(20*(1-t))),.55*(1-t),0,'protect').map(o=>({p:V(o.p.x,1.85-t*.5,o.p.z),c:o.c})))}
+  for(let k=0;k<4;k++)R3.push(...circ(10,.12+k*.04,0,'gold',1.6));
+  F.push(fit(R3));F[3].scale=.8;
+  // 4 COLLECTIONS — a fountain pen
+  const P4=[];
+  for(let s2=0;s2<28;s2++)P4.push(...circ(16,.36,0,(s2===9||s2===10||s2===11)?'gold':'black').map(o=>({p:V(-3+s2*.18,o.p.y,o.p.x),c:o.c})));
+  for(let s2=0;s2<9;s2++){const t=s2/8;P4.push(...circ(Math.max(3,Math.round(16*(1-t))),.36*(1-t*.92),0,'gold').map(o=>({p:V(2.05+s2*.15,o.p.y,o.p.x),c:o.c})))}
+  for(let k=0;k<20;k++)P4.push({p:V(-2.9+k*.1,.46,0),c:'gold'});
+  for(let k=0;k<5;k++)P4.push(...circ(Math.max(3,16-k*3),.34*(1-k*.18),0,'black').map(o=>({p:V(-3.1-k*.06,o.p.y,o.p.x),c:o.c})));
+  P4.push(...circ(8,.12,0,'white').map(o=>({p:V(-3.42,o.p.y,o.p.x),c:o.c})));
+  F.push(fit(P4));F[4].scale=.8;
+  // 5 HERITAGE — the service workshop: two meshing gears
+  const G5=[];function gear(x0,y0,R,teeth,c,ph=0){for(let i=0;i<teeth*8;i++){const a=i/(teeth*8)*Math.PI*2+ph,tooth=((i%8)<4)?.22:0;G5.push({p:V(x0+Math.cos(a)*(R+tooth),y0+Math.sin(a)*(R+tooth),0),c})}
+    G5.push(...circ(Math.round(R*30),R*.55,0,c,y0,x0));for(let s2=0;s2<5;s2++){const a=s2/5*Math.PI*2+ph;for(let k=1;k<6;k++)G5.push({p:V(x0+Math.cos(a)*R*.55*k/6,y0+Math.sin(a)*R*.55*k/6,0),c})}
+    G5.push(...circ(10,.15,0,'white',y0,x0))}
+  gear(-.9,.2,1.5,14,'build');gear(1.75,-.85,.95,9,'protect',.17);
+  F.push(fit(G5));F[5].scale=.8;
+  // 6 STORES — eight pins, one per store
+  const S6=[];for(let r=0;r<7;r++)S6.push(...circ(14+r*14,.4+r*.45,0,'dim').map(o=>({p:V(o.p.x,-1.3,o.p.y*.6),c:o.c})));
+  const PINS=[[-2.4,.5],[-1.3,-.9],[-.2,.9],[.8,-.4],[1.9,.7],[2.7,-1],[-2.9,-1.3],[.3,-1.6]];
+  PINS.forEach(([x,z],k)=>{const c=k===0?'automate':'protect';for(let i=0;i<40;i++){const y=1-2*(i+.5)/40,r=Math.sqrt(1-y*y),a=i*2.39996;S6.push({p:V(x+Math.cos(a)*r*.32,.4+y*.32,z+Math.sin(a)*r*.32),c})}
+    for(let i=0;i<12;i++){const t=i/11;S6.push({p:V(x,.1-t*1.35,z),c})}});
+  F.push(fit(S6));F[6].scale=.8;
+  // 7 OFFER — the V monogram in a ring
+  const V7=[];for(let k=0;k<26;k++){const t=k/25;for(let w=0;w<4;w++)for(let d=0;d<2;d++){V7.push({p:V(-1.1+t*1.1+(w-1.5)*.09,1.2-t*2.3,(d-.5)*.16),c:'build'});V7.push({p:V(1.1-t*1.1+(w-1.5)*.07,1.2-t*2.3,(d-.5)*.16),c:'gold'})}}
+  V7.push(...circ(120,2.05,0,'protect'),...circ(110,1.9,0,'dim'));
+  F.push(fit(V7));F[7].scale=.8;
+  // colour functions for the fitted shapes
+  F.forEach(f=>{if(!f.col){const cs=f.cols||f.colA;f.col=i=>C[cs[i]]||C.build}});
+
+  // per-section placement of the whole formation (desktop / mobile)
+  const mobile=()=>innerWidth<980;
+  const L=[
+    ()=>mobile()?{x:0,y:-3.6,z:-3,s:.55,ry:0,rx:0}:{x:3.9,y:-.2,z:-1,s:.95,ry:-.2,rx:.05},
+    ()=>mobile()?{x:0,y:3.2,z:-6,s:.55,ry:0,rx:.15}:{x:-.2,y:2.4,z:-6,s:.9,ry:0,rx:.15},
+    ()=>mobile()?{x:0,y:3.4,z:-5,s:.5,ry:-.2,rx:.12}:{x:3.4,y:.3,z:0,s:.95,ry:-.32,rx:.12},
+    ()=>mobile()?{x:0,y:3.4,z:-8,s:.55,ry:0,rx:.1}:{x:0,y:3,z:-9,s:.85,ry:0,rx:.2},
+    ()=>mobile()?{x:0,y:3.2,z:-7,s:.55,ry:0,rx:.2}:{x:1.4,y:2.6,z:-7,s:.9,ry:.35,rx:.15},
+    ()=>mobile()?{x:0,y:3.4,z:-7,s:.5,ry:0,rx:0}:{x:1.2,y:2.9,z:-9,s:.85,ry:-.2,rx:.1},
+    ()=>mobile()?{x:0,y:3.2,z:-7,s:.55,ry:0,rx:.35}:{x:0,y:2.6,z:-8,s:.95,ry:0,rx:.45},
+    ()=>mobile()?{x:0,y:3.6,z:-8,s:.55,ry:0,rx:0}:{x:-3.9,y:-.6,z:-5,s:.8,ry:.3,rx:0},
+  ];
+
+  /* ---------- the pieces (instanced) ---------- */
+  const pieceG=new THREE.BoxGeometry(.2,.2,.2);
+  const pieceM=new THREE.MeshStandardMaterial({roughness:.35,metalness:.45,emissive:0x06140e,emissiveIntensity:1});
+  const pieces=new THREE.InstancedMesh(pieceG,pieceM,N);
+  pieces.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  root.add(pieces);
+  // a few large frames that outline the pieces' current shape
+  const P=Array.from({length:N},()=>({d:rnd(),arc:V(rnd()-.5,rnd()-.5,rnd()-.5).normalize().multiplyScalar(1+rnd()*2.2),rot:V(rnd()*6,rnd()*6,rnd()*6),spin:V(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(4),sz:.6+rnd()*.8}));
+  const dummy=new THREE.Object3D(),pa=new THREE.Vector3(),colA=new THREE.Color(),colB=new THREE.Color();
+  for(let i=0;i<N;i++)pieces.setColorAt(i,F[0].col(i,state));
+
+  /* ---------- the world: a tunnel the camera flies through ---------- */
+  const D=16, SECTIONS=8, LEN=D*(SECTIONS-1)+40;           // world units per section
+  const world=new THREE.Group();scene.add(world);
+  const PAL=[0x3f9c6f,0xd8c3a0,0xa3243b,0xc9a86a];
+  const big=innerWidth<700?.75:1;
+  // tunnel frames: hexagons and squares you pass through
+  const frames=[];
+  for(let z=10,i=0;z>-LEN;z-=7,i++){
+    const hex=i%2===0;
+    const g=new THREE.TorusGeometry(hex?10.5:12,hex?.03:.02,4,hex?6:4);
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:PAL[i%4],transparent:true,opacity:.35,fog:true}));
+    m.position.z=z;m.rotation.z=hex?0:Math.PI/4;m.userData={base:m.rotation.z,dir:i%2?1:-1};world.add(m);frames.push(m);
+  }
+  // floating shapes all through the tunnel
+  const GEOS=[()=>new THREE.IcosahedronGeometry(1.2*big,0),()=>new THREE.TorusKnotGeometry(.8*big,.24*big,100,12),()=>new THREE.OctahedronGeometry(1.1*big,0),
+    ()=>new THREE.DodecahedronGeometry(1.1*big,0),()=>new THREE.TorusGeometry(1*big,.16*big,12,48),()=>new THREE.TetrahedronGeometry(1.2*big,0),
+    ()=>new THREE.ConeGeometry(.85*big,1.7*big,6),()=>new THREE.CylinderGeometry(.75*big,.75*big,1.5*big,6),()=>new THREE.BoxGeometry(1.4*big,1.4*big,1.4*big)];
+  const shapes=[];
+  const nShapes=innerWidth<700?26:44;
+  for(let i=0;i<nShapes;i++){
+    const geo=GEOS[i%GEOS.length](),c=PAL[i%4];
+    const g=new THREE.Group();
+    g.add(new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({color:0x112018,metalness:.3,roughness:.15,clearcoat:1,transparent:true,opacity:.35,emissive:c,emissiveIntensity:.1})));
+    g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,20),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.6})));
+    const a=rnd()*Math.PI*2,r=5.5+rnd()*5;
+    g.position.set(Math.cos(a)*r*1.25,Math.sin(a)*r*.75,8-rnd()*LEN);
+    const sc=.6+rnd()*1.1;g.scale.setScalar(sc);
+    g.userData={spin:V(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(1.2),bob:rnd()*6,y:g.position.y};
+    world.add(g);shapes.push(g);
+  }
+  // data streams: light streaks running along the tunnel
+  const nStreak=innerWidth<700?70:140,sp=new Float32Array(nStreak*6),streakData=[];
+  for(let i=0;i<nStreak;i++){const a=rnd()*Math.PI*2,r=4+rnd()*8;streakData.push({x:Math.cos(a)*r*1.3,y:Math.sin(a)*r*.8,z:10-rnd()*LEN,l:1.5+rnd()*4,v:6+rnd()*14})}
+  const streakGeo=new THREE.BufferGeometry();streakGeo.setAttribute('position',new THREE.BufferAttribute(sp,3));
+  const streaks=new THREE.LineSegments(streakGeo,new THREE.LineBasicMaterial({color:0xe9dcc0,transparent:true,opacity:.45,blending:THREE.AdditiveBlending}));
+  world.add(streaks);
+  // binary particle field filling the tunnel
+  function glyph(ch){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.font='600 40px Georgia, serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,32,34);return new THREE.CanvasTexture(c)}
+  const fields=[];
+  ['✦','◆'].forEach((ch,k)=>{
+    const n=innerWidth<700?700:1500,pos=new Float32Array(n*3);
+    for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,r=3+rnd()*15;pos[i*3]=Math.cos(a)*r*1.3;pos[i*3+1]=Math.sin(a)*r*.8;pos[i*3+2]=14-rnd()*(LEN+20)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    const p=new THREE.Points(g,new THREE.PointsMaterial({size:.3,map:glyph(ch),transparent:true,opacity:.5,depthWrite:false,color:k?0xe9dcc0:0x8fa89a,blending:THREE.AdditiveBlending}));
+    world.add(p);fields.push(p);
+  });
+  // floor and ceiling lattices running the full length
+  const grids=[-8.2,7].map((y,i)=>{const g=new THREE.GridHelper(LEN+60,Math.round((LEN+60)/2),0x1d3a2e,0x12241c);g.scale.x=.5;g.position.set(0,y,-LEN/2+10);g.material.transparent=true;g.material.opacity=i?.12:.28;world.add(g);return g});
+
+  /* ---------- tourbillons: nested cages turning on different axes ---------- */
+  const tesseracts=[];const tmpV=new THREE.Vector3();
+  for(let k=0;k<SECTIONS;k++){
+    const g=new THREE.Group(),c=PAL[k%4];
+    const rings=[1.3,1.0,.72].map((r,j)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,.035,8,64),new THREE.MeshStandardMaterial({color:j===1?0xc9a86a:c,metalness:.8,roughness:.25,emissive:c,emissiveIntensity:.25}));g.add(m);return m});
+    const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.32,0),new THREE.MeshStandardMaterial({color:0xfff8ea,emissive:0xa3243b,emissiveIntensity:.5,metalness:.3,roughness:.1}));g.add(gem);
+    const side=k%2?1:-1;g.position.set(side*(innerWidth<700?5:8.5),(k%3-1)*2.2,-k*D-9);g.scale.setScalar(1.2*big);
+    g.userData={rings,gem,ph:k*1.3};world.add(g);tesseracts.push(g);
+  }
+  /* ---------- data city: towers on the tunnel floor ---------- */
+  const COLS=innerWidth<700?15:29,ROWSTEP=1.7,ROWS=Math.floor((LEN+20)/ROWSTEP);
+  const city=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,1,.6),new THREE.MeshStandardMaterial({roughness:.5,metalness:.6,emissive:0x030604}),COLS*ROWS);
+  city.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const cityXZ=[];
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const x=(c-(COLS-1)/2)*1,z=14-r*ROWSTEP;cityXZ.push([x,z,rnd()]);
+    const col=new THREE.Color(PAL[(c+r)%3]).lerp(new THREE.Color(0x0e1a15),.78+rnd()*.17);city.setColorAt(cityXZ.length-1,col);
+  }
+  {const d=new THREE.Object3D();cityXZ.forEach(([x,z,r],i)=>{const h=.2+r*.8;d.position.set(x,-8.2+h/2,z);d.scale.set(1,h,1);d.updateMatrix();city.setMatrixAt(i,d.matrix)})}
+  world.add(city);
+
+  /* ---------- plexus network around the camera ---------- */
+  const NN=innerWidth<700?70:140,net=[];
+  for(let i=0;i<NN;i++)net.push({p:V((rnd()-.5)*26,(rnd()-.5)*15,-10+rnd()*14),v:V(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(.35)});
+  const MAXSEG=NN*8,netPos=new Float32Array(MAXSEG*6),netCol=new Float32Array(MAXSEG*6);
+  const netGeo=new THREE.BufferGeometry();netGeo.setAttribute('position',new THREE.BufferAttribute(netPos,3));netGeo.setAttribute('color',new THREE.BufferAttribute(netCol,3));
+  const netLines=new THREE.LineSegments(netGeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false}));
+  const netPtsPos=new Float32Array(NN*3),netPtsGeo=new THREE.BufferGeometry();netPtsGeo.setAttribute('position',new THREE.BufferAttribute(netPtsPos,3));
+  const netPts=new THREE.Points(netPtsGeo,new THREE.PointsMaterial({color:0xa3243b,size:.09,transparent:true,opacity:.9}));
+  const netGroup=new THREE.Group();netGroup.add(netLines,netPts);rig.add(netGroup);
+  const netC=new THREE.Color(0xc9a86a);
+
+  /* ---------- satellites: shards orbiting the formation ---------- */
+  const NS=180,sats=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.07,0),new THREE.MeshStandardMaterial({color:0xfff8ea,emissive:0xc9a86a,emissiveIntensity:.8,metalness:.6,roughness:.3}),NS);
+  sats.instanceMatrix.setUsage(THREE.DynamicDrawUsage);root.add(sats);
+  const satData=Array.from({length:NS},(_,i)=>({o:i%3,a:rnd()*6.283,r:4.6+(i%3)*.8+rnd()*.3,s:.25+rnd()*.25}));
+  const orbitTilt=[new THREE.Euler(1.2,0,.2),new THREE.Euler(.3,.9,0),new THREE.Euler(-.8,.4,1.1)].map(e=>new THREE.Matrix4().makeRotationFromEuler(e));
+
+  // orbit rings
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(4.6,.008,6,200),new THREE.MeshBasicMaterial({color:0xc9a86a,transparent:true,opacity:.3}));
+  ring.rotation.x=Math.PI/2.3;root.add(ring);
+  const ring2=new THREE.Mesh(new THREE.TorusGeometry(5.4,.005,6,200),new THREE.MeshBasicMaterial({color:0xd8c3a0,transparent:true,opacity:.18}));
+  ring2.rotation.set(Math.PI/1.8,.4,0);root.add(ring2);
+
+  let composer=null,bloom=null;
+  if(THREE.EffectComposer&&THREE.UnrealBloomPass&&!reduce){
+    composer=new THREE.EffectComposer(renderer);
+    composer.addPass(new THREE.RenderPass(scene,cam));
+    bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),innerWidth<700?.45:.55,.4,.82);
+    composer.addPass(bloom);
+    if(THREE.GammaCorrectionShader)composer.addPass(new THREE.ShaderPass(THREE.GammaCorrectionShader));
+  }
+  function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+    if(composer){composer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1:1.5));composer.setSize(w,h)}}
+  addEventListener('resize',resize);resize();
+
+  const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  let t0=performance.now(),sf=state.f,prevSf=state.f,vel=0,glow=new Float32Array(6);
+  const ray=new THREE.Raycaster(),mouseNDC=new THREE.Vector2(),inv=new THREE.Matrix4(),lr=new THREE.Ray(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),0),hit=new THREE.Vector3();
+  const hudSec=document.getElementById('hudSec'),hudPos=document.getElementById('hudPos'),hudRot=document.getElementById('hudRot'),hudVel=document.getElementById('hudVel');
+  const NAMES=[...document.querySelectorAll('main section')].map(s=>s.id.toUpperCase());let hudT=0;
+  const sgn=(n,d=2)=>(n>=0?'+':'')+n.toFixed(d);
+
+  function frame(now){
+    const dt=Math.min(.05,(now-t0)/1000);t0=now;const t=now/1000;
+    // smoothed scroll position in "section units" — everything below is driven by it
+    sf=lerp(sf,state.f,1-Math.pow(.004,dt));
+    const k0=clamp(Math.floor(sf),0,F.length-1),k1=clamp(k0+1,0,F.length-1),fr=clamp(sf-k0);
+    const A=F[k0],B=F[k1];
+    // whole-group placement, plus a twist that only exists mid-transition
+    const la=L[k0](),lb=L[k1](),ef=ease(fr),tw=Math.sin(fr*Math.PI);
+    root.position.set(lerp(la.x,lb.x,ef),lerp(la.y,lb.y,ef),lerp(la.z,lb.z,ef));
+    root.scale.setScalar(lerp(la.s,lb.s,ef)*(1+tw*.08));
+    const idle=([1,3,6].includes(k0)&&fr<.3)?t*.25:0;
+    if(!reduce)setHands();
+    root.rotation.y=lerp(la.ry,lb.ry,ef)+tw*.9+state.mx*.3+(reduce?0:idle);
+    root.rotation.x=lerp(la.rx,lb.rx,ef)+tw*.25+state.my*.15;
+    // per-capability glow
+    for(let c=0;c<6;c++)glow[c]=lerp(glow[c],state.cap===c?1:0,1-Math.pow(.01,dt));
+
+    state.burst*=Math.pow(.03,dt);const kick=reduce?0:state.burst*Math.sin(state.burst*Math.PI);
+    // where the cursor hits the formation's plane, in the formation's own coordinates
+    let mp=null;
+    if(state.hover&&!reduce){
+      ray.setFromCamera(mouseNDC.set(state.mx,-state.my),cam);
+      inv.copy(root.matrixWorld).invert();
+      lr.copy(ray.ray).applyMatrix4(inv);
+      if(lr.intersectPlane(plane,hit))mp=hit;
+    }
+    for(let i=0;i<N;i++){
+      const p=P[i];
+      // each piece leaves at its own moment → pieces stream between shapes
+      const ti=ease(clamp((fr-p.d*.4)/.6));
+      const fly=Math.sin(ti*Math.PI);
+      pa.copy(A.pos[i]).lerp(B.pos[i],ti).addScaledVector(p.arc,fly*1.6);
+      // gentle breathing at rest
+      if(!reduce){pa.y+=Math.sin(t*1.3+i*.37)*.025;}
+      // capability module pop-out
+      if(k0===2||k1===2){const w=k0===2?1-ti:ti;const c=i%6;if(glow[c]>.01)pa.z+=glow[c]*.8*w}
+      if(kick>.001)pa.addScaledVector(p.arc,kick*.9);
+      if(mp){const dx=pa.x-mp.x,dy=pa.y-mp.y,d=Math.hypot(dx,dy);if(d<1.4&&d>1e-4){const f=(1.4-d)/1.4;pa.x+=dx/d*f*.9;pa.y+=dy/d*f*.9;pa.z+=f*.8}}
+      dummy.position.copy(pa);
+      const loose=fly;
+      dummy.rotation.set(p.rot.x*loose+(reduce?0:t*p.spin.x*.15*loose),p.rot.y*loose+(reduce?0:t*p.spin.y*.15*loose),p.rot.z*loose);
+      const sa=A.scale,sb=B.scale;
+      dummy.scale.setScalar(lerp(sa,sb,ti)*(1-fly*.35));
+      dummy.updateMatrix();pieces.setMatrixAt(i,dummy.matrix);
+      colA.copy(A.col(i,state));colB.copy(B.col(i,state));colA.lerp(colB,ti);
+      pieces.setColorAt(i,colA);
+    }
+    pieces.instanceMatrix.needsUpdate=true;pieces.instanceColor.needsUpdate=true;
+
+    // ---- 6 degrees of freedom: rig moves on x/y/z and turns on pitch/yaw/roll ----
+    vel=lerp(vel,(sf-prevSf)/Math.max(dt,.001),.08);prevSf=sf;
+    const v=clamp(vel,-3,3);
+    const mx=state.mx,my=state.my;
+    const sway=reduce?0:1;
+    // translation
+    rig.position.x=lerp(rig.position.x,Math.sin(sf*1.1)*1.4*sway+mx*.9,.08);
+    rig.position.y=lerp(rig.position.y,Math.cos(sf*.8)*.7*sway-my*.6,.08);
+    rig.position.z=-sf*D;
+    // rotation
+    rig.rotation.y=lerp(rig.rotation.y,-mx*.2+Math.sin(sf*.9)*.12*sway,.08);     // yaw
+    rig.rotation.x=lerp(rig.rotation.x,my*.12-v*.03*sway,.08);                     // pitch
+    rig.rotation.z=lerp(rig.rotation.z,(Math.sin(sf*1.3)*.08-v*.06)*sway+mx*.05,.08); // roll
+    const sy=sf;
+    frames.forEach((m,i)=>{m.rotation.z=m.userData.base+sy*.35*m.userData.dir+t*.03*m.userData.dir;
+      const dz=m.position.z-rig.position.z;m.material.opacity=clamp(.45-Math.abs(dz-4)/60,0,.45)+(Math.abs(dz-8)<4?.25*state.burst:0)});
+    shapes.forEach(g=>{const u=g.userData;g.rotation.x+=u.spin.x*dt*(1+Math.abs(v));g.rotation.y+=u.spin.y*dt*(1+Math.abs(v));g.rotation.z+=u.spin.z*dt*.5;
+      g.position.y=u.y+(reduce?0:Math.sin(t*.5+u.bob)*.35)});
+    streakData.forEach((d,i)=>{if(!reduce)d.z+=d.v*dt*(1+Math.abs(v)*2);if(d.z>rig.position.z+16)d.z-=LEN;sp.set([d.x,d.y,d.z,d.x,d.y,d.z+d.l*(1+Math.abs(v))],i*6)});
+    streakGeo.attributes.position.needsUpdate=true;
+    ring.rotation.z=sy*.8+t*.05;ring2.rotation.z=-sy*.6-t*.04;
+    ring.material.opacity=.12+tw*.25;
+    fields.forEach((f,i)=>{f.rotation.z=sy*(i?.06:-.05)});
+    // tesseracts rotate through 4D; faster when you scroll
+    tesseracts.forEach(g=>{const u=g.userData;u.ph+=dt*(.6+Math.abs(v));u.rings[0].rotation.x=u.ph;u.rings[1].rotation.y=u.ph*1.4;u.rings[2].rotation.x=-u.ph*1.9;u.rings[2].rotation.z=u.ph*.6;u.gem.rotation.y=u.ph*2;g.rotation.y+=dt*.1});
+    // data city: wave of heights rolling along the tunnel, surging with speed
+    const near=rig.position.z;
+    for(let i=0;i<cityXZ.length;i++){
+      const [x,z,r]=cityXZ[i];
+      if(z>near+30||z<near-120){continue}
+      const h=.1+r*.4+Math.max(0,Math.sin(x*.55+t*1.2)+Math.cos(z*.35-t*1.6+sf*2))*(.55+Math.abs(v)*.6)+(Math.abs(x)>6?(Math.abs(x)-6)*.35*r:0);
+      dummy.position.set(x,-8.2+h/2,z);dummy.rotation.set(0,0,0);dummy.scale.set(1,h,1);dummy.updateMatrix();city.setMatrixAt(i,dummy.matrix);
+    }
+    city.instanceMatrix.needsUpdate=true;
+    // plexus: drift nodes, connect neighbours
+    let seg=0;
+    for(let i=0;i<NN;i++){const n=net[i];if(!reduce)n.p.addScaledVector(n.v,dt*(1+Math.abs(v)));
+      if(n.p.x<-13||n.p.x>13)n.v.x*=-1;if(n.p.y<-7.5||n.p.y>7.5)n.v.y*=-1;if(n.p.z<-10||n.p.z>4)n.v.z*=-1;netPtsPos.set([n.p.x,n.p.y,n.p.z],i*3)}
+    for(let i=0;i<NN&&seg<MAXSEG;i++)for(let j=i+1;j<NN&&seg<MAXSEG;j++){
+      const a=net[i].p,b=net[j].p,d=a.distanceTo(b);
+      if(d<3.4){const f=(1-d/3.4)*(.6+state.burst);netPos.set([a.x,a.y,a.z,b.x,b.y,b.z],seg*6);
+        netCol.set([netC.r*f,netC.g*f,netC.b*f,netC.r*f,netC.g*f,netC.b*f],seg*6);seg++}}
+    netGeo.setDrawRange(0,seg*2);netGeo.attributes.position.needsUpdate=true;netGeo.attributes.color.needsUpdate=true;netPtsGeo.attributes.position.needsUpdate=true;
+    // satellites
+    satData.forEach((d,i)=>{d.a+=dt*d.s*(1+Math.abs(v)*1.5);tmpV.set(Math.cos(d.a)*d.r,0,Math.sin(d.a)*d.r).applyMatrix4(orbitTilt[d.o]);
+      dummy.position.copy(tmpV);dummy.rotation.set(t*2+i,t*1.5,0);dummy.scale.setScalar(1);dummy.updateMatrix();sats.setMatrixAt(i,dummy.matrix)});
+    sats.instanceMatrix.needsUpdate=true;
+    if(bloom)bloom.strength=(innerWidth<700?.45:.55)+state.burst*.7+Math.abs(v)*.1;
+    // HUD readout (10×/s)
+    if((hudT+=dt)>.1&&hudSec){hudT=0;const k=Math.round(sf);
+      hudSec.textContent=String(k).padStart(2,'0')+' · '+(NAMES[k]||'');
+      hudPos.textContent=`${sgn(rig.position.x)} ${sgn(rig.position.y)} ${sgn(rig.position.z,1)}`;
+      const dg=r=>sgn(r*57.2958,1)+'°';hudRot.textContent=`${dg(rig.rotation.x)} ${dg(rig.rotation.y)} ${dg(rig.rotation.z)}`;
+      hudVel.style.width=Math.min(100,Math.abs(v)*45)+'%'}
+    cam.position.x=lerp(cam.position.x,mx*.4,.05);
+    cam.position.y=lerp(cam.position.y,-my*.3,.05);
+    cam.fov=lerp(cam.fov,42+Math.abs(v)*4,.08);cam.updateProjectionMatrix();
+    if(composer)composer.render();else renderer.render(scene,cam);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
