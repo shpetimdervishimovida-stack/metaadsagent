@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Binary Codes — Technology Systems</title>
+<meta name="description" content="Binary Codes designs secure digital systems, intelligent automation, and resilient infrastructure for future-ready organizations." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#07101d; --bg-2:#0b1729; --panel:rgba(14,28,48,.62); --line:rgba(148,190,255,.14);
+  --text:#e8eef8; --muted:#93a4bd; --dim:#5d6f89;
+  --protect:#38bdf8; --build:#a78bfa; --automate:#34d399;
+  --accent:#5ea8ff; --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Montserrat,system-ui,sans-serif;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+/* ---------- 3D stage ---------- */
+#stage{position:fixed;inset:0;z-index:0;display:block;width:100%;height:100%}
+.stage-fallback{position:fixed;inset:0;z-index:0;background:
+  radial-gradient(60% 50% at 70% 40%,rgba(94,168,255,.18),transparent 70%),
+  radial-gradient(40% 40% at 20% 80%,rgba(52,211,153,.10),transparent 70%),var(--bg)}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 50%,transparent 45%,rgba(4,9,17,.85) 100%)}
+main,header,footer{position:relative;z-index:2}
+
+/* ---------- nav ---------- */
+header{position:fixed;top:0;left:0;right:0;z-index:20;padding:18px clamp(16px,4vw,48px);
+  display:flex;align-items:center;justify-content:space-between;transition:background .3s,backdrop-filter .3s}
+header.scrolled{background:rgba(7,16,29,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.02em}
+.brand-mark{width:34px;height:34px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px;border:1px solid var(--line);border-radius:9px}
+.brand-mark i{border-radius:2px;background:var(--accent);opacity:.85}
+.brand-mark i:nth-child(2n){opacity:.25}
+.brand-mark i:nth-child(1){background:var(--protect)}.brand-mark i:nth-child(5){background:var(--build)}.brand-mark i:nth-child(9){background:var(--automate)}
+nav ul{display:flex;gap:30px;list-style:none;font-size:.88rem;color:var(--muted);font-weight:500}
+nav a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:999px;font-weight:600;font-size:.9rem;
+  background:linear-gradient(135deg,#5ea8ff,#7c8cff);color:#061020;box-shadow:0 10px 30px -10px rgba(94,168,255,.7);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 40px -12px rgba(94,168,255,.9)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:rgba(148,190,255,.4)}
+.nav-cta{padding:10px 18px}
+.menu-btn{display:none;background:none;border:1px solid var(--line);color:var(--text);border-radius:10px;width:42px;height:42px;font-size:1.1rem}
+
+/* ---------- layout ---------- */
+section{position:relative;padding:clamp(90px,14vh,160px) clamp(16px,6vw,96px);min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.wrap{max-width:1240px;width:100%;margin:0 auto}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:22px}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor}
+h1{font-size:clamp(2.6rem,7.2vw,6.2rem);line-height:.98;font-weight:800;letter-spacing:-.035em}
+h2{font-size:clamp(2rem,4.4vw,3.6rem);line-height:1.05;font-weight:700;letter-spacing:-.025em;max-width:16ch}
+h3{font-size:1.18rem;font-weight:600;letter-spacing:-.01em}
+.lead{font-size:clamp(1.02rem,1.4vw,1.2rem);color:var(--muted);max-width:52ch;margin-top:24px}
+.grad{background:linear-gradient(100deg,#7cc4ff 0%,#a78bfa 50%,#34d399 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* hero */
+.hero{min-height:100svh;padding-top:120px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
+.hero-meta{display:flex;gap:34px;margin-top:56px;color:var(--dim);font-size:.78rem}
+.hero-meta b{display:block;color:var(--text);font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
+.scroll-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:10px}
+.scroll-hint span{width:1px;height:46px;background:linear-gradient(var(--accent),transparent);animation:drip 2.2s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.ticker{position:absolute;right:clamp(16px,4vw,48px);bottom:30px;font-size:.72rem;color:var(--dim);text-align:right}
+.ticker em{font-style:normal;color:var(--accent)}
+
+/* glass panels */
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+
+/* about */
+.about .wrap{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end}
+.about-copy{padding:36px}
+.about-copy p{color:var(--muted)}
+.about-copy p+p{margin-top:16px}
+
+/* capabilities */
+.caps{min-height:auto}
+.caps-head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:56px}
+.caps-head p{color:var(--muted);max-width:44ch}
+.cap-list{display:grid;gap:18px;max-width:560px}
+.cap{position:relative;padding:28px 30px 28px 92px;cursor:pointer;transition:transform .35s,border-color .35s,background .35s;min-height:46vh;display:flex;flex-direction:column;justify-content:center}
+.cap .idx{position:absolute;left:28px;top:30px;font-size:.78rem;color:var(--dim)}
+.cap .tag{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--c);margin-bottom:8px}
+.cap h3{font-size:1.45rem;margin-bottom:10px}
+.cap p{color:var(--muted);font-size:.95rem}
+.cap ul{list-style:none;margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.cap li{font-size:.74rem;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.cap::before{content:"";position:absolute;left:28px;top:62px;bottom:30px;width:2px;border-radius:2px;background:linear-gradient(var(--c),transparent);opacity:.25;transition:opacity .35s}
+.cap.active{border-color:color-mix(in srgb,var(--c) 45%,transparent);background:rgba(16,32,56,.78);transform:translateX(10px)}
+.cap.active::before{opacity:1}
+.cap[data-group="protect"]{--c:var(--protect)}.cap[data-group="build"]{--c:var(--build)}.cap[data-group="automate"]{--c:var(--automate)}
+.cap-label{position:fixed;z-index:3;right:clamp(16px,5vw,80px);bottom:7vh;text-align:right;pointer-events:none;opacity:0;transition:opacity .4s}
+.cap-label.show{opacity:1}
+.cap-label .big{font-size:clamp(2.6rem,5.5vw,5rem);font-weight:800;letter-spacing:-.04em;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(148,190,255,.35)}
+.cap-label .small{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);margin-top:10px}
+
+/* principles */
+.principles .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:56px}
+.pr{padding:30px 26px;transition:transform .35s}
+.pr:hover{transform:translateY(-6px)}
+.pr .n{font-size:.78rem;color:var(--accent)}
+.pr h3{margin:44px 0 10px}
+.pr p{color:var(--muted);font-size:.92rem}
+
+/* delivery */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:64px;position:relative}
+.steps::before{content:"";position:absolute;left:0;right:0;top:19px;height:1px;background:linear-gradient(90deg,var(--protect),var(--build),var(--automate))}
+.step{padding-right:20px}
+.step .dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);font-size:.75rem;color:var(--accent);position:relative}
+.step h3{margin:24px 0 8px;font-size:1.05rem}
+.step p{color:var(--muted);font-size:.88rem}
+
+/* projects */
+.projects .rail{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px;perspective:1200px}
+.proj{padding:28px;min-height:260px;display:flex;flex-direction:column;justify-content:space-between;transform-style:preserve-3d;transition:transform .2s ease-out,border-color .3s}
+.proj:hover{border-color:rgba(148,190,255,.35)}
+.proj .k{font-size:.72rem;color:var(--dim);display:flex;justify-content:space-between}
+.proj h3{font-size:1.25rem;margin-top:60px;transform:translateZ(30px)}
+.proj p{color:var(--muted);font-size:.88rem;margin-top:10px;transform:translateZ(18px)}
+.proj .bar{height:3px;border-radius:3px;margin-top:22px;background:linear-gradient(90deg,var(--c),transparent)}
+.note{color:var(--dim);font-size:.8rem;margin-top:22px}
+
+/* contact */
+.contact .wrap{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start}
+.contact-details{margin-top:40px;display:grid;gap:18px}
+.contact-details div{display:flex;flex-direction:column}
+.contact-details span{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.contact-details a,.contact-details address{font-style:normal;font-size:1.05rem;margin-top:4px}
+form{padding:34px;display:grid;gap:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:grid;gap:7px;font-size:.78rem;color:var(--muted);font-weight:500}
+input,select,textarea{font:inherit;font-size:.95rem;color:var(--text);background:rgba(7,16,29,.6);border:1px solid var(--line);border-radius:12px;padding:13px 14px;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(94,168,255,.15)}
+select option{background:var(--bg-2)}
+textarea{min-height:120px;resize:vertical}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.8rem}
+.check input{width:auto;margin-top:3px;accent-color:var(--accent)}
+.form-ok{display:none;padding:14px;border-radius:12px;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35);color:#a7f3d0;font-size:.9rem}
+
+footer{padding:40px clamp(16px,6vw,96px);border-top:1px solid var(--line);background:rgba(7,16,29,.85);color:var(--dim);font-size:.82rem}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* progress rail */
+.rail-progress{position:fixed;left:clamp(10px,2vw,26px);top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:12px}
+.rail-progress a{width:8px;height:8px;border-radius:50%;border:1px solid var(--dim);transition:all .3s}
+.rail-progress a.on{background:var(--accent);border-color:var(--accent);height:22px;border-radius:6px}
+
+@media (max-width:980px){
+  #stage{opacity:.6}
+  nav ul{display:none}
+  .menu-btn{display:block}
+  nav.open ul{display:flex;flex-direction:column;position:absolute;top:72px;left:16px;right:16px;padding:22px;gap:18px;background:rgba(11,23,41,.96);border:1px solid var(--line);border-radius:16px}
+  .nav-cta{display:none}
+  .hero .wrap,.about .wrap,.contact .wrap{grid-template-columns:1fr}
+  .principles .grid{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr;gap:28px}
+  .steps::before{left:19px;right:auto;top:0;bottom:0;width:1px;height:auto;background:linear-gradient(var(--protect),var(--build),var(--automate))}
+  .step{display:grid;grid-template-columns:40px 1fr;column-gap:18px}
+  .step h3{margin:6px 0 4px}.step p{grid-column:2}
+  .projects .rail{grid-template-columns:1fr}
+  .cap-label,.rail-progress{display:none}
+  .cap{min-height:auto;padding:26px 22px 26px 64px}
+  .cap .idx{left:20px}.cap::before{left:22px}
+  .cap.active{transform:none}
+  .cap-list{max-width:none}
+  .ticker{display:none}
+}
+@media (max-width:560px){
+  .principles .grid,.row{grid-template-columns:1fr}
+  .hero-meta{gap:22px}
+  form,.about-copy{padding:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .scroll-hint span{animation:none}
+}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="vignette"></div>
+
+<header id="top">
+  <a href="#hero" class="brand" aria-label="Binary Codes home">
+    <span class="brand-mark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    Binary Codes
+  </a>
+  <nav id="nav">
+    <ul>
+      <li><a href="#capabilities">Capabilities</a></li>
+      <li><a href="#about">Company</a></li>
+      <li><a href="#delivery">Approach</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+  <a href="#contact" class="btn nav-cta">Discuss a project</a>
+  <button class="menu-btn" aria-label="Open menu" aria-expanded="false" id="menuBtn">☰</button>
+</header>
+
+<div class="rail-progress" id="railProgress"></div>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="hero" data-scene="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">Integrated technology systems</div>
+        <h1 class="rv">Smarter<br>operations.<br><span class="grad">One system.</span></h1>
+        <p class="lead rv">We design secure digital systems, intelligent automation, and resilient infrastructure for future-ready organizations.</p>
+        <div class="hero-actions rv">
+          <a href="#contact" class="btn">Discuss a project →</a>
+          <a href="#capabilities" class="btn ghost">Explore capabilities</a>
+        </div>
+        <div class="hero-meta rv">
+          <div><b>6</b>integrated capabilities</div>
+          <div><b>3</b>delivery pillars</div>
+          <div><b>1</b>operating system</div>
+        </div>
+      </div>
+      <div></div>
+    </div>
+    <div class="scroll-hint">Scroll to assemble<span></span></div>
+    <div class="ticker mono">Move to inspect · <em id="tick">01001000</em></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about" data-scene="assemble">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">About Binary Codes</div>
+        <h2 class="rv">Technology with institutional purpose.</h2>
+      </div>
+      <div class="glass about-copy rv">
+        <p>Binary Codes designs and delivers secure digital systems for organizations managing complex operations, critical information, and public-facing services.</p>
+        <p>Strategy, infrastructure, software, security, automation, and intelligence work best when they are designed as parts of the same operating system. Six capabilities. One integrated approach.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAPABILITIES -->
+  <section class="caps" id="capabilities" data-scene="caps">
+    <div class="wrap">
+      <div class="caps-head">
+        <div>
+          <div class="eyebrow rv">Core capabilities</div>
+          <h2 class="rv">Six modules that lock together.</h2>
+        </div>
+        <p class="rv">Each capability is a module of the same system. Scroll through them and watch the matching block light up in the core.</p>
+      </div>
+      <div class="cap-list" id="capList"></div>
+    </div>
+  </section>
+
+  <!-- PRINCIPLES -->
+  <section class="principles" id="principles" data-scene="lattice">
+    <div class="wrap">
+      <div class="eyebrow rv">Operating principles</div>
+      <h2 class="rv">How we approach the work.</h2>
+      <div class="grid">
+        <div class="glass pr rv"><span class="n mono">/01</span><h3>Secure by design</h3><p>Security, privacy, and operational resilience are considered from the first decision, not added at the end.</p></div>
+        <div class="glass pr rv"><span class="n mono">/02</span><h3>Built around outcomes</h3><p>Every system begins with the institutional or business result it needs to support and improve.</p></div>
+        <div class="glass pr rv"><span class="n mono">/03</span><h3>Clear and maintainable</h3><p>Technology should remain understandable, supportable, and useful long after its initial implementation.</p></div>
+        <div class="glass pr rv"><span class="n mono">/04</span><h3>Ready to evolve</h3><p>Architectures and processes are designed to scale, integrate, and adapt as needs and technologies change.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DELIVERY -->
+  <section class="delivery" id="delivery" data-scene="lattice">
+    <div class="wrap">
+      <div class="eyebrow rv">Delivery model</div>
+      <h2 class="rv">From complexity to a working system.</h2>
+      <div class="steps">
+        <div class="step rv"><span class="dot mono">01</span><h3>Discover</h3><p>Map the operating environment, constraints, risks, and the outcome that matters.</p></div>
+        <div class="step rv"><span class="dot mono">02</span><h3>Design</h3><p>Shape the target architecture, security model, and a sequenced roadmap.</p></div>
+        <div class="step rv"><span class="dot mono">03</span><h3>Build</h3><p>Deliver in stages, integrated with the platforms and people already in place.</p></div>
+        <div class="step rv"><span class="dot mono">04</span><h3>Launch</h3><p>Migrate, test continuity, and hand over with documentation and training.</p></div>
+        <div class="step rv"><span class="dot mono">05</span><h3>Operate</h3><p>Monitor, maintain, and evolve the system across its whole lifecycle.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section class="projects" id="projects" data-scene="orbit">
+    <div class="wrap">
+      <div class="eyebrow rv">Project portfolio</div>
+      <h2 class="rv">Technology applied to real operational challenges.</h2>
+      <div class="rail" id="projRail"></div>
+      <p class="note rv">Illustrative project profiles showing how Binary Codes capabilities combine.</p>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact" id="contact" data-scene="core">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">Start a conversation</div>
+        <h2 class="rv">Discuss a project.</h2>
+        <p class="lead rv">Tell us what you are planning, improving, or protecting. Early concepts, active procurements, and existing systems in need of modernization are all welcome.</p>
+        <div class="contact-details rv">
+          <div><span>Email</span><a href="mailto:contact@binary.codes">contact@binary.codes</a></div>
+          <div><span>Phone</span><a href="tel:+355694054321">+355 69 405 4321</a></div>
+          <div><span>Office</span><address>Rruga Karaj, Twister Palace, Hyrja A, Kati 3, Ap 5</address></div>
+        </div>
+      </div>
+      <form class="glass rv" id="form" novalidate>
+        <div class="row">
+          <label>Full name<input required name="name" autocomplete="name"></label>
+          <label>Work email<input required type="email" name="email" autocomplete="email"></label>
+        </div>
+        <div class="row">
+          <label>Organization<input name="org" autocomplete="organization"></label>
+          <label>Phone number <input name="phone" type="tel" autocomplete="tel" placeholder="Optional"></label>
+        </div>
+        <label>Capability of interest
+          <select name="cap" id="capSelect"><option value="">Select a capability</option></select>
+        </label>
+        <label>Project overview<textarea name="msg" required></textarea></label>
+        <label class="check"><input type="checkbox" required> I agree that Binary Codes may use these details to respond to this project enquiry.</label>
+        <button class="btn" type="submit" style="justify-self:start;border:0;cursor:pointer">Send enquiry →</button>
+        <div class="form-ok" id="formOk">Thanks for contacting us. We received your enquiry and will be in touch soon.</div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> Binary Codes · Integrated technology systems</span>
+    <span>Secure systems · Clear outcomes</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ================= content ================= */
+const CAPS=[
+  {tag:"Protect",group:"protect",title:"Cybersecurity & Data Protection",desc:"Security audits, threat monitoring, and data protection frameworks to safeguard your digital assets and ensure compliance.",items:["Security audits","Threat monitoring","Data protection","Identity & access"]},
+  {tag:"Connect",group:"protect",title:"System Integrity & Resilience",desc:"Reliability, availability and continuous operation of critical systems through proactive monitoring, redundancy and recovery strategies.",items:["Network architecture","Cloud & hybrid","On-premise","Continuity & observability"]},
+  {tag:"Build",group:"build",title:"Information Management Systems",desc:"Custom information systems for efficient data management, reporting, and institutional transparency.",items:["Custom platforms","Data & reporting","Systems integration","Maintenance"]},
+  {tag:"Enhance",group:"build",title:"AI-Powered Digital Solutions",desc:"Custom AI tools, decision-support systems, and intelligent automation to enhance performance and drive smarter operations.",items:["AI assistants","Decision support","Document intelligence","AI governance"]},
+  {tag:"Automate",group:"automate",title:"Process Automation",desc:"End-to-end automation of business and institutional processes, reducing manual workload and improving accuracy and speed.",items:["Workflow automation","API integration","Document processes","Process monitoring"]},
+  {tag:"Transform",group:"automate",title:"Digital Transformation",desc:"Strategic consulting and hands-on execution for organizations undergoing digital transformation, focused on sustainable, citizen-oriented services.",items:["Service design","Roadmaps","Service digitization","Change enablement"]},
+];
+const PROJ=[
+  {t:"Secure Public Services Platform",d:"Risk assessment, identity review, data-protection controls and centralized monitoring in one phased program.",g:"protect"},
+  {t:"Institutional Reporting Hub",d:"Operational records, review workflows, dashboards and a complete history of institutional actions.",g:"build"},
+  {t:"Hybrid Infrastructure Modernization",d:"Network, compute, cloud, backup and monitoring with staged migration for critical workloads.",g:"protect"},
+  {t:"AI-Assisted Operations Desk",d:"A governed assistant that retrieves approved guidance and drafts responses, with people in control.",g:"build"},
+  {t:"Digital Permit Workflow",d:"Digital submissions, validation, parallel reviews, notifications and a searchable audit history.",g:"automate"},
+  {t:"Citizen Services Transformation",d:"Service redesign, shared foundations, data governance and workforce enablement around citizen needs.",g:"automate"},
+];
+const GC={protect:0x38bdf8,build:0xa78bfa,automate:0x34d399};
+
+const capList=document.getElementById('capList');
+CAPS.forEach((c,i)=>{
+  const el=document.createElement('article');
+  el.className='cap glass rv';el.dataset.group=c.group;el.dataset.i=i;
+  el.innerHTML=`<span class="idx mono">0${i+1}</span><div class="tag">${c.tag}</div><h3>${c.title}</h3><p>${c.desc}</p><ul>${c.items.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  capList.appendChild(el);
+  document.getElementById('capSelect').insertAdjacentHTML('beforeend',`<option>${c.title}</option>`);
+});
+document.getElementById('capSelect').insertAdjacentHTML('beforeend','<option>Not sure yet</option>');
+const rail=document.getElementById('projRail');
+PROJ.forEach((p,i)=>{
+  rail.insertAdjacentHTML('beforeend',`<article class="glass proj rv" style="--c:var(--${p.g})"><div class="k mono"><span>P-0${i+1}</span><span>${p.g}</span></div><div><h3>${p.t}</h3><p>${p.d}</p><div class="bar"></div></div></article>`);
+});
+const capLabel=document.createElement('div');capLabel.className='cap-label';capLabel.innerHTML='<div class="big"></div><div class="small mono"></div>';document.body.appendChild(capLabel);
+
+/* ================= UI behaviour ================= */
+document.getElementById('yr').textContent=new Date().getFullYear();
+const header=document.getElementById('top');
+const nav=document.getElementById('nav'),menuBtn=document.getElementById('menuBtn');
+menuBtn.onclick=()=>{const o=nav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',o)};
+nav.querySelectorAll('a').forEach(a=>a.onclick=()=>nav.classList.remove('open'));
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*70+'ms';io.observe(el)});
+
+const sections=[...document.querySelectorAll('main section')];
+const rp=document.getElementById('railProgress');
+sections.forEach(s=>rp.insertAdjacentHTML('beforeend',`<a href="#${s.id}" aria-label="${s.id}"></a>`));
+const dots=[...rp.children];
+
+// tilt on project cards
+document.querySelectorAll('.proj').forEach(c=>{
+  c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*10}deg) rotateX(${-y*10}deg)`});
+  c.addEventListener('pointerleave',()=>c.style.transform='');
+});
+
+document.getElementById('form').addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  if(!f.checkValidity()){f.reportValidity();return}
+  document.getElementById('formOk').style.display='block';f.querySelector('button').disabled=true;
+});
+
+// binary ticker
+const tick=document.getElementById('tick');
+setInterval(()=>{tick.textContent=Array.from({length:8},()=>Math.random()>.5?1:0).join('')},450);
+
+/* ================= state from scroll ================= */
+const state={assemble:0,cap:-1,mode:'hero',mx:0,my:0};
+const capEls=[...document.querySelectorAll('.cap')];
+function onScroll(){
+  const y=scrollY,vh=innerHeight;
+  header.classList.toggle('scrolled',y>40);
+  // assemble progress: 0 at top, 1 by the end of the about section
+  const about=document.getElementById('about');
+  state.assemble=Math.min(1,Math.max(0,y/(about.offsetTop+about.offsetHeight*.4)));
+  // current section
+  let cur=0;sections.forEach((s,i)=>{if(s.offsetTop-vh*.5<=y)cur=i});
+  state.mode=sections[cur].dataset.scene;
+  dots.forEach((d,i)=>d.classList.toggle('on',i===cur));
+  // active capability = card closest to viewport centre
+  state.cap=-1;let best=1e9;
+  if(state.mode==='caps'){capEls.forEach((c,i)=>{const r=c.getBoundingClientRect();const d=Math.abs(r.top+r.height/2-vh/2);if(d<best&&d<vh*.45){best=d;state.cap=i}})}
+  capEls.forEach((c,i)=>c.classList.toggle('active',i===state.cap));
+  capLabel.classList.toggle('show',state.cap>=0);
+  if(state.cap>=0){capLabel.querySelector('.big').textContent=CAPS[state.cap].tag;capLabel.querySelector('.small').textContent=`module 0${state.cap+1} / 06`}
+}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
+addEventListener('pointermove',e=>{state.mx=e.clientX/innerWidth*2-1;state.my=e.clientY/innerHeight*2-1});
+capEls.forEach((c,i)=>c.addEventListener('click',()=>c.scrollIntoView({behavior:'smooth',block:'center'})));
+onScroll();
+
+/* ================= Three.js scene ================= */
+(function(){
+  const canvas=document.getElementById('stage');
+  let renderer;
+  try{ if(!window.THREE) throw 0; renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true}); }
+  catch(e){ canvas.remove(); document.body.insertAdjacentHTML('afterbegin','<div class="stage-fallback"></div>'); return; }
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  const scene=new THREE.Scene();
+  scene.fog=new THREE.FogExp2(0x07101d,.045);
+  const cam=new THREE.PerspectiveCamera(40,1,.1,200);
+  cam.position.set(0,0,14);
+
+  scene.add(new THREE.AmbientLight(0x6f8cb8,.55));
+  const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(5,8,6);scene.add(key);
+  const rim=new THREE.PointLight(0x5ea8ff,2.2,30);rim.position.set(-6,-3,4);scene.add(rim);
+  const rim2=new THREE.PointLight(0x34d399,1.2,30);rim2.position.set(6,-4,-4);scene.add(rim2);
+
+  const root=new THREE.Group();scene.add(root);
+  const core=new THREE.Group();root.add(core);
+
+  // --- six capability modules ---
+  const S=1.5,G=.08; // module size + gap
+  // assembled = 3 x 2 x 1 slab, folded into a compact block (2 rows, 3 cols)
+  const target=[];for(let r=0;r<2;r++)for(let c=0;c<3;c++)target.push(new THREE.Vector3((c-1)*(S+G),(.5-r)*(S+G),0));
+  const scatter=[[-4.2,2.4,-1.5],[3.8,2.9,-2.5],[-3.4,-2.6,1],[4.4,-1.8,.5],[-.6,3.6,-3],[.9,-3.4,-1.2]].map(a=>new THREE.Vector3(...a));
+  const mods=[];
+  const boxG=new THREE.BoxGeometry(S,S,S,1,1,1);
+  const edgeG=new THREE.EdgesGeometry(boxG);
+  const innerG=new THREE.BoxGeometry(S*.42,S*.42,S*.42);
+  CAPS.forEach((c,i)=>{
+    const col=new THREE.Color(GC[c.group]);
+    const g=new THREE.Group();
+    const shell=new THREE.Mesh(boxG,new THREE.MeshPhysicalMaterial({color:0x0e1d33,metalness:.2,roughness:.18,transparent:true,opacity:.55,clearcoat:1,clearcoatRoughness:.2,emissive:col,emissiveIntensity:.04}));
+    const edges=new THREE.LineSegments(edgeG,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.75}));
+    const inner=new THREE.Mesh(innerG,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.6,roughness:.4,metalness:.3}));
+    inner.rotation.set(.6,.8,0);
+    g.add(shell,edges,inner);
+    g.position.copy(scatter[i]);
+    g.rotation.set(Math.random()*2,Math.random()*2,0);
+    g.userData={i,shell,edges,inner,col,spin:new THREE.Vector3(Math.random()-.5,Math.random()-.5,0).multiplyScalar(.6),glow:0};
+    core.add(g);mods.push(g);
+  });
+
+  // connection lines between modules (data links)
+  const linkPairs=[[0,1],[1,2],[3,4],[4,5],[0,3],[1,4],[2,5],[0,4],[2,4]];
+  const linkGeo=new THREE.BufferGeometry();
+  const linkPos=new Float32Array(linkPairs.length*6);
+  linkGeo.setAttribute('position',new THREE.BufferAttribute(linkPos,3));
+  const links=new THREE.LineSegments(linkGeo,new THREE.LineBasicMaterial({color:0x5ea8ff,transparent:true,opacity:.25}));
+  core.add(links);
+
+  // pulses travelling along links
+  const pulseG=new THREE.SphereGeometry(.05,8,8);
+  const pulses=linkPairs.map((p,k)=>{const m=new THREE.Mesh(pulseG,new THREE.MeshBasicMaterial({color:0xbfe1ff}));m.userData={p,t:Math.random(),s:.25+Math.random()*.35};core.add(m);return m});
+
+  // orbit ring
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(4.6,.008,6,180),new THREE.MeshBasicMaterial({color:0x5ea8ff,transparent:true,opacity:.35}));
+  ring.rotation.x=Math.PI/2.3;root.add(ring);
+  const ring2=new THREE.Mesh(new THREE.TorusGeometry(5.4,.005,6,180),new THREE.MeshBasicMaterial({color:0xa78bfa,transparent:true,opacity:.2}));
+  ring2.rotation.set(Math.PI/1.8,.4,0);root.add(ring2);
+
+  // binary particle field: two point clouds textured "0" and "1"
+  function glyph(ch){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.font='600 46px JetBrains Mono, monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,32,34);const t=new THREE.CanvasTexture(c);return t}
+  const fields=[];
+  ['0','1'].forEach((ch,k)=>{
+    const N=innerWidth<700?260:520,pos=new Float32Array(N*3);
+    for(let i=0;i<N;i++){const r=7+Math.random()*16,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);pos[i*3]=r*Math.sin(ph)*Math.cos(th);pos[i*3+1]=r*Math.sin(ph)*Math.sin(th)*.7;pos[i*3+2]=r*Math.cos(ph)-6}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    const m=new THREE.PointsMaterial({size:.32,map:glyph(ch),transparent:true,opacity:.45,depthWrite:false,color:k?0x7cc4ff:0x8fa3c4,blending:THREE.AdditiveBlending});
+    const p=new THREE.Points(g,m);scene.add(p);fields.push(p);
+  });
+
+  // ground grid (lattice)
+  const grid=new THREE.GridHelper(60,60,0x1d3a63,0x12243f);
+  grid.position.y=-4.2;grid.material.transparent=true;grid.material.opacity=.0;scene.add(grid);
+
+  function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  addEventListener('resize',resize);resize();
+
+  const tmp=new THREE.Vector3(),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  // per-scene camera/root placement (x offset keeps 3D clear of copy)
+  const mobile=()=>innerWidth<980;
+  const SC={
+    hero:    ()=>({x:mobile()?0:3.9,y:mobile()?-3.4:-.2,z:mobile()?-3:-1.5,s:mobile()?.55:.78,ry:.0,grid:0}),
+    assemble:()=>({x:mobile()?0:-.6,y:mobile()?3.2:2.6,z:mobile()?-4:-6,s:mobile()?.55:.9,ry:.0,grid:.15}),
+    caps:    ()=>({x:mobile()?0:3.4,y:mobile()?3.2:.5,z:mobile()?-4:0,s:mobile()?.5:.95,ry:0,grid:.25}),
+    lattice: ()=>({x:0,y:3.2,z:-4,s:.85,ry:0,grid:.55}),
+    orbit:   ()=>({x:0,y:-.4,z:-6,s:.9,ry:0,grid:.35}),
+    core:    ()=>({x:0,y:mobile()?3.6:3.4,z:-9,s:.8,ry:0,grid:.2}),
+  };
+  const cur={x:3.9,y:-.2,z:-1.5,s:.78,grid:0};
+  let t0=performance.now(),spinY=0;
+
+  function frame(now){
+    const dt=Math.min(.05,(now-t0)/1000);t0=now;const t=now/1000;
+    const a=ease(state.assemble);
+    const tgt=SC[state.mode]?SC[state.mode]():SC.hero();
+    const k=1-Math.pow(.02,dt);
+    cur.x=lerp(cur.x,tgt.x,k);cur.y=lerp(cur.y,tgt.y,k);cur.z=lerp(cur.z,tgt.z,k);cur.s=lerp(cur.s,tgt.s,k);cur.grid=lerp(cur.grid,tgt.grid,k);
+    root.position.set(cur.x,cur.y,cur.z);root.scale.setScalar(cur.s);
+    grid.material.opacity=cur.grid;grid.position.z=(t*.6)%1;
+
+    // core rotation: free spin when scattered, calm showcase when assembled, faces active module in caps
+    spinY+=dt*(reduce?.04:lerp(.25,.12,a));
+    let ry=spinY,rx=lerp(.25,.35,a);
+    if(state.mode==='caps'&&state.cap>=0){ry=lerp(core.rotation.y,-.35+((state.cap%3)-1)*.25,k*2);rx=lerp(core.rotation.x,.15,k*2);spinY=core.rotation.y}
+    else if(state.mode==='orbit'){ry=spinY*2}
+    core.rotation.y=ry;core.rotation.x=lerp(core.rotation.x,rx+state.my*.15,k);
+    root.rotation.y=lerp(root.rotation.y,state.mx*.25,k);
+
+    const explode=state.mode==='orbit'?1:state.mode==='lattice'?.35:0;
+    mods.forEach((m,i)=>{
+      const u=m.userData;
+      // position: scatter → target, plus explode-out for some scenes
+      tmp.copy(scatter[i]).lerp(target[i],a);
+      if(explode){const ang=i/6*Math.PI*2+t*.25;tmp.lerp(new THREE.Vector3(Math.cos(ang)*4.2,Math.sin(ang*2)*.6,Math.sin(ang)*4.2),explode*.85)}
+      tmp.y+=Math.sin(t*1.2+i)*.12*(1-a*.7);
+      m.position.lerp(tmp,k*1.4);
+      // rotation: tumbling when scattered, aligned when assembled
+      const tumble=(1-a)*(reduce?0:1);
+      m.rotation.x=lerp(m.rotation.x,0,a*k*2)+u.spin.x*dt*tumble;
+      m.rotation.y=lerp(m.rotation.y,0,a*k*2)+u.spin.y*dt*tumble;
+      // highlight
+      const on=state.cap===i?1:0;
+      u.glow=lerp(u.glow,on,k*1.5);
+      const dim=state.cap>=0&&!on?.35:1;
+      u.shell.material.emissiveIntensity=.04+u.glow*.35;
+      u.edges.material.opacity=(.35+u.glow*.65)*dim+.15;
+      u.inner.material.emissiveIntensity=(.5+u.glow*1.6)*dim;
+      u.inner.rotation.x+=dt*(.4+u.glow*1.5);u.inner.rotation.y+=dt*(.5+u.glow*1.5);
+      const sc=1+u.glow*.12;m.scale.setScalar(lerp(m.scale.x,sc,k*2));
+      // push active module forward
+      if(on)m.position.z=lerp(m.position.z,tmp.z+.9,k*2);
+    });
+
+    linkPairs.forEach(([p,q],j)=>{const A=mods[p].position,B=mods[q].position;linkPos.set([A.x,A.y,A.z,B.x,B.y,B.z],j*6)});
+    linkGeo.attributes.position.needsUpdate=true;
+    links.material.opacity=.12+a*.3;
+    pulses.forEach(pm=>{const d=pm.userData;d.t=(d.t+dt*d.s*(reduce?.2:1))%1;pm.position.lerpVectors(mods[d.p[0]].position,mods[d.p[1]].position,d.t);pm.visible=a>.3});
+
+    ring.rotation.z+=dt*.15;ring2.rotation.z-=dt*.1;
+    ring.material.opacity=.15+a*.25;
+    fields.forEach((f,i)=>{f.rotation.y+=dt*(i?.012:-.008);f.position.y=-(scrollY*.0016)*(i?1.2:.8)});
+
+    cam.position.x=lerp(cam.position.x,state.mx*.6,k*.6);
+    cam.position.y=lerp(cam.position.y,-state.my*.4,k*.6);
+    cam.lookAt(0,0,0);
+    renderer.render(scene,cam);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
