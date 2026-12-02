@@ -1,0 +1,975 @@
+<title>Balkan Commerce Concept</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#16131a; --bg-2:#201a28; --panel:rgba(32,24,40,.66); --line:rgba(220,214,247,.15);
+  --text:#fdfbf8; --muted:#c7c1cf; --dim:#8a8394;
+  --protect:#f6448b; --build:#dcd6f7; --automate:#ffd23f; --mint:#bfe8d4;
+  --accent:#f6448b; --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+/* ---------- 3D stage ---------- */
+#stage{position:fixed;inset:0;z-index:0;display:block;width:100%;height:100%}
+.stage-fallback{position:fixed;inset:0;z-index:0;background:
+  radial-gradient(60% 50% at 70% 40%,rgba(246,68,139,.18),transparent 70%),
+  radial-gradient(40% 40% at 20% 80%,rgba(52,211,153,.10),transparent 70%),var(--bg)}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 50%,transparent 45%,rgba(12,9,14,.85) 100%)}
+main,header,footer{position:relative;z-index:2}
+main{overflow-x:clip}
+:root{color-scheme:dark}
+.concept-bar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;
+  padding:7px max(16px,env(safe-area-inset-right,0px)) 7px max(16px,env(safe-area-inset-left,0px));padding-top:calc(7px + env(safe-area-inset-top,0px));
+  background:#fdfbf8;color:#16131a;font-size:.78rem;line-height:1.3;text-align:center}
+.concept-bar b{background:#16131a;color:#fdfbf8;padding:2px 8px;border-radius:999px;font-size:.7rem;letter-spacing:.04em}
+header{top:calc(32px + env(safe-area-inset-top,0px))}
+#scrollBar{top:calc(32px + env(safe-area-inset-top,0px))}
+@media (max-width:600px){.concept-bar span{font-size:.7rem}header{top:calc(62px + env(safe-area-inset-top,0px))}#scrollBar{top:calc(62px + env(safe-area-inset-top,0px))}.hero{padding-top:170px!important}}
+.rv{opacity:1!important;transform:none!important}
+.hud{position:fixed;right:clamp(16px,3vw,40px);bottom:24px;z-index:6;font-size:.66rem;letter-spacing:.08em;color:var(--dim);pointer-events:none;
+  padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(22,19,26,.55);backdrop-filter:blur(8px);display:grid;gap:4px;min-width:230px}
+.hud::before,.hud::after{content:"";position:absolute;width:10px;height:10px;border:1px solid var(--accent)}
+.hud::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-top-left-radius:12px}
+.hud::after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-bottom-right-radius:12px}
+.hud-row{display:grid;grid-template-columns:34px 1fr;align-items:center}
+.hud b{font-weight:500;color:#f3dbe7}
+.hud-bar{display:block;height:4px;border-radius:4px;background:rgba(220,214,247,.12);overflow:hidden}
+.hud-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--protect),var(--build),var(--automate))}
+@media (max-width:980px){.hud{display:none}}
+#scrollBar{position:fixed;top:0;left:0;right:0;height:2px;z-index:30;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--protect),var(--build),var(--automate))}
+
+/* ---------- nav ---------- */
+header{position:fixed;top:0;left:0;right:0;z-index:20;padding:18px clamp(16px,4vw,48px);
+  display:flex;align-items:center;justify-content:space-between;transition:background .3s,backdrop-filter .3s}
+header.scrolled{background:rgba(22,19,26,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.02em}
+.brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--protect);color:#16131a;font-weight:900;font-size:.8rem;letter-spacing:-.04em;box-shadow:0 3px 0 #a3215a}
+nav ul{display:flex;gap:30px;list-style:none;font-size:.88rem;color:var(--muted);font-weight:500}
+nav a:hover{color:var(--text)}
+.btn,.menu-btn{--rx:0deg;--ry:0deg;--lift:0px;--edge:6px;--px:50%;--py:50%;--edge-c:#a3215a;--glow:rgba(246,68,139,.55);
+  position:relative;isolation:isolate;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+  transform:perspective(700px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(calc(var(--lift) * -1));
+  box-shadow:0 var(--edge) 0 var(--edge-c),0 calc(var(--edge) + 10px) 26px -8px var(--glow),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s cubic-bezier(.2,.8,.2,1),background .3s,border-color .3s}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:999px;font-weight:600;font-size:.9rem;
+  background:linear-gradient(135deg,#f6448b,#ff7aa8);color:#fff;border:0;overflow:hidden}
+.menu-btn{overflow:hidden}
+.btn::before,.menu-btn::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(120px circle at var(--px) var(--py),rgba(255,255,255,.55),transparent 60%);opacity:0;transition:opacity .25s;mix-blend-mode:soft-light}
+.btn:hover,.menu-btn:hover{--lift:3px;--edge:9px}
+.btn:hover::before,.menu-btn:hover::before{opacity:1}
+.btn.pressed,.menu-btn.pressed,.btn:active,.menu-btn:active{--lift:-5px;--edge:1px;transition-duration:.06s}
+.btn:focus-visible,.menu-btn:focus-visible{outline:2px solid #ffd23f;outline-offset:4px}
+.btn.ghost{background:linear-gradient(180deg,rgba(44,32,52,.9),rgba(28,22,34,.9));color:var(--text);border:1px solid rgba(220,214,247,.25);
+  --edge-c:#120d16;--glow:rgba(0,0,0,.5);backdrop-filter:blur(8px)}
+.btn.ghost:hover{border-color:rgba(220,214,247,.5)}
+.btn:disabled{opacity:.6;cursor:default;--lift:-5px;--edge:1px}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(0);width:12px;height:12px;
+  border:2px solid rgba(255,255,255,.9);animation:ripple .65s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(14);opacity:0}}
+.shard{position:fixed;z-index:50;pointer-events:none;width:9px;height:9px;border-radius:2px;transform-style:preserve-3d;
+  animation:shard .9s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes shard{0%{transform:translate(-50%,-50%) perspective(400px) translate3d(0,0,0) rotate3d(1,1,0,0deg) scale(1);opacity:1}
+  100%{transform:translate(-50%,-50%) perspective(400px) translate3d(var(--dx),var(--dy),var(--dz)) rotate3d(var(--ax),var(--ay),.3,var(--rot)) scale(.2);opacity:0}}
+.nav-cta{padding:10px 18px}
+.menu-btn{display:none;background:linear-gradient(180deg,rgba(44,32,52,.95),rgba(28,22,34,.95));border:1px solid rgba(220,214,247,.25);color:var(--text);border-radius:12px;width:44px;height:44px;font-size:1.1rem;--edge-c:#120d16;--glow:rgba(0,0,0,.5)}
+
+/* ---------- layout ---------- */
+section{position:relative;perspective:1600px;padding:clamp(90px,14vh,160px) clamp(16px,6vw,96px);min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.wrap{max-width:1240px;width:100%;margin:0 auto;will-change:transform}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:22px}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor}
+h1{font-size:clamp(2.6rem,7.2vw,6.2rem);line-height:.98;font-weight:800;letter-spacing:-.035em}
+h2{font-size:clamp(2rem,4.4vw,3.6rem);line-height:1.05;font-weight:700;letter-spacing:-.025em;max-width:16ch}
+h3{font-size:1.18rem;font-weight:600;letter-spacing:-.01em}
+.lead{font-size:clamp(1.02rem,1.4vw,1.2rem);color:var(--muted);max-width:52ch;margin-top:24px}
+.grad{background:linear-gradient(100deg,#f6448b 0%,#ffd23f 55%,#bfe8d4 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* hero */
+.hero{min-height:100svh;padding-top:120px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
+.hero-meta{display:flex;gap:34px;margin-top:56px;color:var(--dim);font-size:.78rem}
+.hero-meta b{display:block;color:var(--text);font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
+.scroll-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:10px}
+.scroll-hint span{width:1px;height:46px;background:linear-gradient(var(--accent),transparent);animation:drip 2.2s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.ticker{display:none;position:absolute;right:clamp(16px,4vw,48px);bottom:30px;font-size:.72rem;color:var(--dim);text-align:right}
+.ticker em{font-style:normal;color:var(--accent)}
+
+/* glass panels */
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+
+/* about */
+.about .wrap{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end}
+.about-copy{padding:36px}
+.about-copy p{color:var(--muted)}
+.about-copy p+p{margin-top:16px}
+
+/* capabilities */
+.caps{min-height:auto}
+.caps-head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:56px}
+.caps-head p{color:var(--muted);max-width:44ch}
+.cap-list{display:grid;gap:18px;max-width:560px}
+.cap{position:relative;padding:28px 30px 28px 92px;cursor:pointer;transition:transform .35s,border-color .35s,background .35s;min-height:46vh;display:flex;flex-direction:column;justify-content:center}
+.cap .idx{position:absolute;left:28px;top:30px;font-size:.78rem;color:var(--dim)}
+.cap .tag{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--c);margin-bottom:8px}
+.cap h3{font-size:1.45rem;margin-bottom:10px}
+.cap p{color:var(--muted);font-size:.95rem}
+.cap ul{list-style:none;margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.cap li{font-size:.74rem;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.cap::before{content:"";position:absolute;left:28px;top:62px;bottom:30px;width:2px;border-radius:2px;background:linear-gradient(var(--c),transparent);opacity:.25;transition:opacity .35s}
+.cap.active{border-color:color-mix(in srgb,var(--c) 45%,transparent);background:rgba(40,28,48,.78);transform:translateX(10px)}
+.cap.active::before{opacity:1}
+.cap[data-group="protect"]{--c:var(--protect)}.cap[data-group="build"]{--c:var(--build)}.cap[data-group="automate"]{--c:var(--automate)}
+.cap-label{position:fixed;z-index:3;right:clamp(16px,5vw,80px);bottom:7vh;text-align:right;pointer-events:none;opacity:0;transition:opacity .4s}
+.cap-label.show{opacity:1}
+.cap-label .big{font-size:clamp(2.6rem,5.5vw,5rem);font-weight:800;letter-spacing:-.04em;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(220,214,247,.35)}
+.cap-label .small{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);margin-top:10px}
+
+/* principles */
+.principles .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:56px}
+.pr{padding:30px 26px;transition:transform .35s}
+.pr:hover{transform:translateY(-6px)}
+.pr .n{font-size:.78rem;color:var(--accent)}
+.pr h3{margin:44px 0 10px}
+.pr p{color:var(--muted);font-size:.92rem}
+
+/* delivery */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:64px;position:relative}
+.steps::before{content:"";position:absolute;left:0;right:0;top:19px;height:1px;background:linear-gradient(90deg,var(--protect),var(--build),var(--automate))}
+.step{padding-right:20px}
+.step .dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);font-size:.75rem;color:var(--accent);position:relative}
+.step h3{margin:24px 0 8px;font-size:1.05rem}
+.step p{color:var(--muted);font-size:.88rem}
+
+/* projects */
+.projects .rail{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px;perspective:1200px}
+.proj{padding:28px;min-height:260px;display:flex;flex-direction:column;justify-content:space-between;transform-style:preserve-3d;transition:transform .2s ease-out,border-color .3s}
+.proj:hover{border-color:rgba(220,214,247,.35)}
+.proj .k{font-size:.72rem;color:var(--dim);display:flex;justify-content:space-between}
+.proj h3{font-size:1.25rem;margin-top:60px;transform:translateZ(30px)}
+.proj p{color:var(--muted);font-size:.88rem;margin-top:10px;transform:translateZ(18px)}
+.proj .bar{height:3px;border-radius:3px;margin-top:22px;background:linear-gradient(90deg,var(--c),transparent)}
+.note{color:var(--dim);font-size:.8rem;margin-top:22px}
+
+/* contact */
+.contact .wrap{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start}
+.contact-details{margin-top:40px;display:grid;gap:18px}
+.contact-details div{display:flex;flex-direction:column}
+.contact-details span{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.contact-details a,.contact-details address{font-style:normal;font-size:1.05rem;margin-top:4px}
+form{padding:34px;display:grid;gap:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:grid;gap:7px;font-size:.78rem;color:var(--muted);font-weight:500}
+input,select,textarea{font:inherit;font-size:.95rem;color:var(--text);background:rgba(22,19,26,.6);border:1px solid var(--line);border-radius:12px;padding:13px 14px;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(246,68,139,.15)}
+select option{background:var(--bg-2)}
+textarea{min-height:120px;resize:vertical}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.8rem}
+.check input{width:auto;margin-top:3px;accent-color:var(--accent)}
+.form-ok{display:none;padding:14px;border-radius:12px;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35);color:#a7f3d0;font-size:.9rem}
+
+footer{padding:40px clamp(16px,6vw,96px);border-top:1px solid var(--line);background:rgba(22,19,26,.85);color:var(--dim);font-size:.82rem}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* progress rail */
+.rail-progress{position:fixed;left:clamp(10px,2vw,26px);top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:12px}
+.rail-progress a{width:8px;height:8px;border-radius:50%;border:1px solid var(--dim);transition:all .3s}
+.rail-progress a.on{background:var(--accent);border-color:var(--accent);height:22px;border-radius:6px}
+
+@media (max-width:980px){
+  #stage{opacity:.6}
+  nav ul{display:none}
+  .menu-btn{display:block}
+  nav.open ul{display:flex;flex-direction:column;position:absolute;top:72px;left:16px;right:16px;padding:22px;gap:18px;background:rgba(30,24,38,.96);border:1px solid var(--line);border-radius:16px}
+  .nav-cta{display:none}
+  .hero .wrap,.about .wrap,.contact .wrap{grid-template-columns:1fr}
+  .principles .grid{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr;gap:28px}
+  .steps::before{left:19px;right:auto;top:0;bottom:0;width:1px;height:auto;background:linear-gradient(var(--protect),var(--build),var(--automate))}
+  .step{display:grid;grid-template-columns:40px 1fr;column-gap:18px}
+  .step h3{margin:6px 0 4px}.step p{grid-column:2}
+  .projects .rail{grid-template-columns:1fr}
+  .cap-label,.rail-progress{display:none}
+  .cap{min-height:auto;padding:26px 22px 26px 64px}
+  .cap .idx{left:20px}.cap::before{left:22px}
+  .cap.active{transform:none}
+  .cap-list{max-width:none}
+  .ticker{display:none}
+}
+@media (max-width:560px){
+  .principles .grid,.row{grid-template-columns:1fr}
+  .hero-meta{gap:22px}
+  form,.about-copy{padding:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .scroll-hint span{animation:none}
+}
+
+/* ---------- Balkan Commerce sections ---------- */
+h1,h2{font-weight:800}
+h1{letter-spacing:-.045em;font-size:clamp(2.4rem,5vw,4.4rem);line-height:1.02}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chips span{font-size:.78rem;padding:7px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(32,24,40,.5)}
+.ticks{list-style:none;display:grid;gap:10px;margin-top:20px}
+.ticks li{display:flex;gap:10px;color:var(--text);font-size:.95rem}
+.ticks li::before{content:"✓";color:var(--automate);font-weight:800}
+.results .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:40px}
+.stat{padding:22px}
+.stat b{display:block;font-size:clamp(2rem,4vw,3rem);font-weight:900;letter-spacing:-.04em;line-height:1;color:var(--c,var(--text))}
+.stat span{display:block;color:var(--muted);font-size:.85rem;margin-top:8px}
+.quote{padding:26px 28px;margin-top:18px}
+.quote p{font-size:1.02rem;line-height:1.55}
+.quote cite{display:block;margin-top:12px;font-style:normal;color:var(--dim);font-size:.82rem}
+.migration .steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+.from{margin-top:44px;color:var(--muted);font-size:.85rem}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:56px}
+.plan{padding:30px 28px;display:flex;flex-direction:column;gap:6px;position:relative}
+.plan.pop{border-color:rgba(246,68,139,.55);background:rgba(48,26,44,.75)}
+.plan .badge{position:absolute;top:-12px;left:24px;background:var(--automate);color:#16131a;font-size:.7rem;font-weight:800;padding:4px 10px;border-radius:999px}
+.plan h3{font-size:1.2rem}
+.plan .price{font-size:2.4rem;font-weight:900;letter-spacing:-.04em;margin:10px 0 2px}
+.plan .price small{font-size:.85rem;font-weight:500;color:var(--muted);letter-spacing:0}
+.plan p{color:var(--muted);font-size:.9rem}
+.plan .ticks{margin:16px 0 22px}
+.plan .ticks li{font-size:.88rem}
+.plan .btn{margin-top:auto;align-self:flex-start}
+.faq .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:50px;align-items:start}
+.qa{display:grid;gap:12px}
+.qa div{padding:22px 24px}
+.qa h3{font-size:1.02rem}
+.qa p{color:var(--muted);font-size:.92rem;margin-top:8px}
+.next{list-style:none;counter-reset:n;display:grid;gap:14px;margin-top:34px}
+.next li{counter-increment:n;display:flex;gap:14px;align-items:center}
+.next li::before{content:counter(n);width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--protect);color:#fff;font-weight:800;font-size:.85rem}
+@media (max-width:980px){.results .wrap,.faq .wrap{grid-template-columns:1fr}.plans{grid-template-columns:1fr}.migration .steps{grid-template-columns:1fr}}
+</style>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="vignette"></div>
+<div id="scrollBar"></div>
+<div class="concept-bar" role="note"><b>Design concept</b><span>3D website proposal for Balkan Commerce (shopifybalkan.com) · not the live site · the form is a demo</span></div>
+<div class="hud mono" id="hud" aria-hidden="true">
+  <div class="hud-row"><span>SEC</span><b id="hudSec">00 · HERO</b></div>
+  <div class="hud-row"><span>POS</span><b id="hudPos">+0.00 +0.00 +0.00</b></div>
+  <div class="hud-row"><span>ROT</span><b id="hudRot">+0.0° +0.0° +0.0°</b></div>
+  <div class="hud-row"><span>VEL</span><i class="hud-bar"><i id="hudVel"></i></i></div>
+</div>
+
+<header id="top">
+  <a href="#hero" class="brand" aria-label="Balkan Commerce home">
+    <span class="brand-mark">BC</span>
+    Balkan Commerce
+  </a>
+  <nav id="nav">
+    <ul>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#migration">Migrations</a></li>
+      <li><a href="#work">Our work</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+  </nav>
+  <a href="#contact" class="btn nav-cta">Book a free strategy call</a>
+  <button class="menu-btn" aria-label="Open menu" aria-expanded="false" id="menuBtn">☰</button>
+</header>
+
+<div class="rail-progress" id="railProgress"></div>
+
+<main>
+  <section class="hero" id="hero" data-scene="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">Shopify Plus development &amp; UX agency</div>
+        <h1 class="rv">Double your conversions.<br><span class="grad">Without doubling your team.</span></h1>
+        <p class="lead rv">We design, build, and optimize Shopify stores for growing brands, working as an extension of your team without the overhead.</p>
+        <div class="hero-actions rv">
+          <a href="#contact" class="btn">Book a free strategy call →</a>
+          <a href="#work" class="btn ghost">See our work</a>
+        </div>
+        <div class="hero-meta rv">
+          <div><b>100+</b>stores launched</div>
+          <div><b>5.0</b>client rating</div>
+          <div><b>6 wks</b>average launch</div>
+        </div>
+      </div>
+      <div></div>
+    </div>
+    <div class="scroll-hint">Scroll to build the store<span></span></div>
+    <div class="ticker mono">Move to inspect · <em id="tick">01001000</em></div>
+  </section>
+
+  <section class="about" id="partner" data-scene="assemble">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">A partner that listens, builds, and keeps optimizing</div>
+        <h2 class="rv">An extension of your team, without the overhead.</h2>
+        <div class="chips rv"><span>Certified Shopify Partner</span><span>Shopify Plus</span><span>Klaviyo</span><span>Recharge</span><span>Gorgias</span><span>Okendo</span><span>ShipStation</span></div>
+      </div>
+      <div class="glass about-copy rv">
+        <p>We take the time to understand what matters to your business and your customers, then handle the design, build, and optimization work, keeping you in the loop with clear communication and measurable milestones.</p>
+        <ul class="ticks">
+          <li>Smooth process with faster launches</li>
+          <li>Clear milestones and honest reporting</li>
+          <li>A site that keeps improving after go-live</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="caps" id="services" data-scene="caps">
+    <div class="wrap">
+      <div class="caps-head">
+        <div>
+          <div class="eyebrow rv">Our services</div>
+          <h2 class="rv">Everything your store needs to grow.</h2>
+        </div>
+        <p class="rv">Strategy, design, development, and lifecycle marketing, delivered by senior specialists. Scroll through the six services and watch each one light up.</p>
+      </div>
+      <div class="cap-list" id="capList"></div>
+    </div>
+  </section>
+
+  <section class="results" id="results" data-scene="lattice">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">Proven eCommerce experts</div>
+        <h2 class="rv">Real stores, real results.</h2>
+        <div class="stats">
+          <div class="glass stat rv" style="--c:var(--protect)"><b>+212%</b><span>conversion lift after redesign</span></div>
+          <div class="glass stat rv" style="--c:var(--automate)"><b>0%</b><span>SEO traffic lost in migration</span></div>
+          <div class="glass stat rv" style="--c:var(--build)"><b>6 wks</b><span>average time to launch</span></div>
+          <div class="glass stat rv" style="--c:var(--mint)"><b>85%</b><span>of clients on a monthly retainer</span></div>
+        </div>
+        <blockquote class="glass quote rv">
+          <p>“We vetted several agencies and they stood out: reasonable pricing, strong sample work, and a team we trusted with our timeline. The migration launched on schedule with no drop-off in traffic.”</p>
+          <cite>Outdoor cooking brand, replatform client</cite>
+        </blockquote>
+      </div>
+      <div></div>
+    </div>
+  </section>
+
+  <section class="delivery migration" id="migration" data-scene="lattice">
+    <div class="wrap">
+      <div class="eyebrow rv">Replatform without the headaches</div>
+      <h2 class="rv">Four steps, zero traffic lost.</h2>
+      <div class="steps">
+        <div class="step rv"><span class="dot mono">01</span><h3>Audit &amp; plan</h3><p>Map every URL, app, and data source, then set the timeline and risks before anything moves.</p></div>
+        <div class="step rv"><span class="dot mono">02</span><h3>Build &amp; migrate</h3><p>Products, customers, orders, and content move over while we rebuild your theme and integrations on Shopify.</p></div>
+        <div class="step rv"><span class="dot mono">03</span><h3>Verify &amp; launch</h3><p>Full QA, 301 redirects, analytics parity checks, and a coordinated cutover, usually overnight, with rollback ready.</p></div>
+        <div class="step rv"><span class="dot mono">04</span><h3>Optimize</h3><p>Post-launch monitoring and a 30-day support window, then ongoing optimization if you want the numbers to keep climbing.</p></div>
+      </div>
+      <div class="from rv">Where brands migrate from
+        <div class="chips"><span>Magento</span><span>BigCommerce</span><span>WooCommerce</span><span>Squarespace</span><span>Wix</span><span>Custom builds</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="projects" id="work" data-scene="orbit">
+    <div class="wrap">
+      <div class="eyebrow rv">Our work</div>
+      <h2 class="rv">Check out actual client sites.</h2>
+      <div class="rail" id="projRail"></div>
+      <p class="note rv">A selection of migrations, redesigns, and optimization programs shipped for growing brands.</p>
+    </div>
+  </section>
+
+  <section class="pricing" id="pricing" data-scene="lattice">
+    <div class="wrap">
+      <div class="eyebrow rv">Flexible plans &amp; retainers</div>
+      <h2 class="rv">Pricing that scales with you.</h2>
+      <p class="lead rv">About 85% of our clients work with us on a monthly retainer. Prefer a one-off project? We scope those with fixed quotes and clear milestones.</p>
+      <div class="plans">
+        <div class="glass plan rv"><h3>Starter Retainer</h3><div class="price">$2,500</div><p>For brands that need reliable ongoing support and small improvements every month.</p>
+          <ul class="ticks"><li>App management and updates</li><li>Bug fixes and minor features</li><li>Monthly progress report</li></ul><a href="#contact" class="btn ghost">Get started</a></div>
+        <div class="glass plan pop rv"><span class="badge">Most popular</span><h3>Growth Retainer</h3><div class="price">$5,000</div><p>Continuous optimization plus room for bigger builds.</p>
+          <ul class="ticks"><li>CRO testing program included</li><li>Priority same-day responses</li><li>Quarterly strategy sessions</li><li>Klaviyo flow maintenance</li></ul><a href="#contact" class="btn">Get started</a></div>
+        <div class="glass plan rv"><h3>Project-Based</h3><div class="price">Custom</div><p>Migrations, redesigns, and custom builds scoped with a clear timeline and price.</p>
+          <ul class="ticks"><li>Detailed scope and milestones</li><li>Dedicated project manager</li><li>Post-launch support window</li><li>Option to roll into a retainer</li></ul><a href="#contact" class="btn ghost">Get a quote</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq" data-scene="lattice">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">Frequently asked questions</div>
+        <h2 class="rv">Everything brands ask before working with us.</h2>
+        <p class="lead rv">A distributed senior team across North America and Europe, with same-day responses whatever your timezone.</p>
+        <div class="chips rv"><span>San Francisco</span><span>Los Angeles</span><span>New York City</span><span>Raleigh</span><span>Central &amp; Mountain U.S.</span><span>Saint John, NB</span><span>Europe</span></div>
+      </div>
+      <div class="qa">
+        <div class="glass rv"><h3>How do your retainers work?</h3><p>You get a fixed block of senior design and development hours each month, a dedicated point of contact, and a shared backlog we prioritize together.</p></div>
+        <div class="glass rv"><h3>Will we lose SEO rankings when we replatform?</h3><p>Preserving SEO is core to our migrations: full URL mapping, 301 redirects, structured data, and pre and post-launch crawls. The goal is zero traffic loss.</p></div>
+        <div class="glass rv"><h3>Can you take over a store another agency built?</h3><p>Absolutely. We start with a technical audit, stabilize anything fragile, then move into improvement work.</p></div>
+        <div class="glass rv"><h3>What platforms do you support?</h3><p>We specialize in Shopify and Shopify Plus, and migrate stores from Magento, BigCommerce, WooCommerce, Wix, and Squarespace.</p></div>
+        <div class="glass rv"><h3>Do you offer one-off projects or only retainers?</h3><p>Both. Migrations, redesigns, and custom builds are fixed-price projects. Most clients then roll into a retainer, but it is never required.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" data-scene="core">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow rv">Ready to scale your store?</div>
+        <h2 class="rv">Book an intro call.</h2>
+        <p class="lead rv">Whether you need a migration, custom development, theme work, or ongoing optimization, tell us about your project and goals.</p>
+        <ol class="next rv">
+          <li>We reply within one business day</li>
+          <li>Free 30-minute strategy call</li>
+          <li>Clear proposal with scope and pricing</li>
+        </ol>
+      </div>
+      <form class="glass rv" id="form" novalidate>
+        <div class="row">
+          <label>Full name<input id="f-name" name="name" placeholder="Demo field"></label>
+          <label>Work email<input id="f-email" type="text" name="email" placeholder="Demo field"></label>
+        </div>
+        <div class="row">
+          <label>Store URL<input id="f-store" name="store" placeholder="yourstore.com"></label>
+          <label>Monthly revenue<input id="f-rev" name="rev" placeholder="Optional"></label>
+        </div>
+        <label>What do you need help with?
+          <select name="cap" id="capSelect"><option value="">Choose one…</option><option>Migration to Shopify</option><option>New store build / redesign</option><option>Monthly retainer / ongoing support</option><option>Conversion rate optimization</option><option>Email &amp; SMS (Klaviyo)</option><option>Something else</option></select>
+        </label>
+        <label>Tell us about your store<textarea id="f-msg" name="msg" placeholder="Timeline, goals, current platform…"></textarea></label>
+        <button class="btn" type="submit" style="justify-self:start">Send message (demo) →</button>
+        <div class="form-ok" id="formOk">Demo only: this concept form does not send or store anything.</div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> Balkan Commerce · Shopify Plus development &amp; UX</span>
+    <span>Design concept · not the live site</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/GammaCorrectionShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+/* ================= content ================= */
+const CAPS=[
+  {tag:"Design",group:"protect",title:"UX Strategy & Design",desc:"Mobile-first, conversion-focused store design. We map customer journeys, prototype quickly, and ship interfaces that turn visitors into buyers.",items:["Journey mapping","Design systems","Mobile-first layouts","A/B tested iterations"]},
+  {tag:"Build",group:"build",title:"Development",desc:"Custom theme and app development on Online Store 2.0: dynamic sections, metafields, integrations, and clean, maintainable code.",items:["OS 2.0 themes","Custom apps & APIs","Core Web Vitals","Checkout extensibility"]},
+  {tag:"Retain",group:"automate",title:"Email, SMS & CRM",desc:"Lifecycle marketing that pays for itself. Flows, campaigns, segmentation, and deliverability handled end to end in Klaviyo.",items:["Core flows","Campaign calendars","Segmentation","Deliverability audits"]},
+  {tag:"Convert",group:"protect",title:"Conversion Rate Optimization",desc:"Structured experimentation across your funnel. We find the friction, test hypotheses, and compound wins month after month.",items:["Analytics & heatmaps","Hypothesis backlog","A/B & multivariate","Monthly reporting"]},
+  {tag:"Discover",group:"build",title:"AI Search Optimization",desc:"Make your catalog discoverable by AI assistants and answer engines, with structured data, feeds, and content built for the next wave of search.",items:["Schema coverage","Product feeds","Answer-engine content","AI visibility tracking"]},
+  {tag:"Agentic",group:"automate",title:"Agentic Commerce",desc:"Prepare your store for agent-driven shopping: APIs, catalogs, and checkout paths that autonomous buying agents can navigate.",items:["Agent-ready catalog","Programmatic checkout","Data hygiene","Pilots & measurement"]},
+];
+const PROJ=[
+  {t:"Shop QEP",d:"Full replatform to Shopify with a rebuilt email program. Traffic held steady through launch and conversion climbed in the first quarter.",g:"protect",k:"Migration"},
+  {t:"Mijenta Tequila",d:"A premium spirits storefront with age verification, editorial storytelling, and a design system that matches the bottle on the shelf.",g:"automate",k:"Design system"},
+  {t:"O'blossom",d:"A rapid quick-build launch for a supplements brand: subscription-first PDPs and a clean funnel, live in weeks, not months.",g:"build",k:"Quick build"},
+  {t:"Summit Outfitters",d:"A twelve-month CRO program for an outdoor gear retailer. Compounding test wins lifted revenue per session by double digits.",g:"protect",k:"CRO"},
+  {t:"Lumen Audio",d:"Custom B2B pricing, dealer portals, and a spec-driven catalog for a hi-fi brand selling direct and through retailers.",g:"build",k:"B2B"},
+  {t:"Casa Verde",d:"Magento to Shopify Plus migration for a home goods brand: 4,000 SKUs, preserved SEO, and a faster storefront on day one.",g:"automate",k:"Migration"},
+];
+const GC={protect:0xf6448b,build:0xa99cf0,automate:0xffd23f};
+
+const capList=document.getElementById('capList');
+CAPS.forEach((c,i)=>{
+  const el=document.createElement('article');
+  el.className='cap glass rv';el.dataset.group=c.group;el.dataset.i=i;
+  el.innerHTML=`<span class="idx mono">0${i+1}</span><div class="tag">${c.tag}</div><h3>${c.title}</h3><p>${c.desc}</p><ul>${c.items.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  capList.appendChild(el);
+});
+const rail=document.getElementById('projRail');
+PROJ.forEach((p,i)=>{
+  rail.insertAdjacentHTML('beforeend',`<article class="glass proj rv" style="--c:var(--${p.g})"><div class="k mono"><span>P-0${i+1}</span><span>${p.k}</span></div><div><h3>${p.t}</h3><p>${p.d}</p><div class="bar"></div></div></article>`);
+});
+const capLabel=document.createElement('div');capLabel.className='cap-label';capLabel.innerHTML='<div class="big"></div><div class="small mono"></div>';document.body.appendChild(capLabel);
+
+/* ================= UI behaviour ================= */
+document.getElementById('yr').textContent=new Date().getFullYear();
+{const cb=document.querySelector('.concept-bar'),hd=document.getElementById('top'),sb=document.getElementById('scrollBar');const fit=()=>{const h=cb.offsetHeight+'px';hd.style.top=h;sb.style.top=h};fit();addEventListener('resize',fit)}
+const header=document.getElementById('top');
+const nav=document.getElementById('nav'),menuBtn=document.getElementById('menuBtn');
+menuBtn.onclick=()=>{const o=nav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',o)};
+nav.querySelectorAll('a').forEach(a=>a.onclick=()=>nav.classList.remove('open'));
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*70+'ms';io.observe(el)});
+
+const sections=[...document.querySelectorAll('main section')];
+const rp=document.getElementById('railProgress');
+sections.forEach(s=>rp.insertAdjacentHTML('beforeend',`<a href="#${s.id}" aria-label="${s.id}"></a>`));
+const dots=[...rp.children];
+
+// tilt on project cards
+document.querySelectorAll('.proj').forEach(c=>{
+  c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*10}deg) rotateX(${-y*10}deg)`});
+  c.addEventListener('pointerleave',()=>c.style.transform='');
+});
+
+document.getElementById('form').addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;f.reset();
+  document.getElementById('formOk').style.display='block';f.querySelector('button').disabled=true;
+});
+
+// binary ticker
+const tick=document.getElementById('tick');
+setInterval(()=>{tick.textContent=Array.from({length:8},()=>Math.random()>.5?1:0).join('')},450);
+
+/* ================= state from scroll ================= */
+const state={assemble:0,cap:-1,mode:'hero',mx:0,my:0,f:0,burst:0};
+const bar=document.getElementById('scrollBar');
+const capEls=[...document.querySelectorAll('.cap')];
+function onScroll(){
+  const y=scrollY,vh=innerHeight;
+  header.classList.toggle('scrolled',y>40);
+  // assemble progress: 0 at top, 1 by the end of the about section
+  const about=document.getElementById('partner');
+  state.assemble=Math.min(1,Math.max(0,y/(about.offsetTop+about.offsetHeight*.4)));
+  // current section
+  let cur=0;sections.forEach((s,i)=>{if(s.offsetTop-vh*.5<=y)cur=i});
+  state.mode=sections[cur].dataset.scene;
+  // continuous progress: 0 = hero centred, 1 = about centred, ...
+  const mid=y+vh/2,hold=sections.map(s=>{const h=Math.min(s.offsetHeight,vh)/2;return[s.offsetTop+h,s.offsetTop+s.offsetHeight-h]});
+  let f=0;for(let i=0;i<hold.length;i++){if(mid>=hold[i][0])f=i;if(i<hold.length-1&&mid>hold[i][1])f=i+Math.min(1,(mid-hold[i][1])/Math.max(1,hold[i+1][0]-hold[i][1]))}
+  state.f=f;
+  bar.style.transform=`scaleX(${y/Math.max(1,document.documentElement.scrollHeight-vh)})`;
+  dots.forEach((d,i)=>d.classList.toggle('on',i===cur));
+  // active capability = card closest to viewport centre
+  state.cap=-1;let best=1e9;
+  if(state.mode==='caps'){capEls.forEach((c,i)=>{const r=c.getBoundingClientRect();const d=Math.abs(r.top+r.height/2-vh/2);if(d<best&&d<vh*.45){best=d;state.cap=i}})}
+  capEls.forEach((c,i)=>c.classList.toggle('active',i===state.cap));
+  capLabel.classList.toggle('show',state.cap>=0);
+  if(state.cap>=0){capLabel.querySelector('.big').textContent=CAPS[state.cap].tag;capLabel.querySelector('.small').textContent=`module 0${state.cap+1} / 06`}
+}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
+addEventListener('pointermove',e=>{state.mx=e.clientX/innerWidth*2-1;state.my=e.clientY/innerHeight*2-1;state.hover=e.pointerType==='mouse'});
+document.addEventListener('pointerleave',()=>state.hover=false);
+capEls.forEach((c,i)=>c.addEventListener('click',()=>c.scrollIntoView({behavior:'smooth',block:'center'})));
+onScroll();
+
+
+/* ================= 3D buttons ================= */
+(function(){
+  const reduceBtn=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLS=['#f6448b','#ffd23f','#dcd6f7','#bfe8d4','#fff1f6'];
+  document.querySelectorAll('.btn,.menu-btn').forEach(b=>{
+    b.addEventListener('pointermove',e=>{
+      const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      b.style.setProperty('--px',x*100+'%');b.style.setProperty('--py',y*100+'%');
+      if(!reduceBtn){b.style.setProperty('--ry',(x-.5)*18+'deg');b.style.setProperty('--rx',(.5-y)*22+'deg')}
+    });
+    b.addEventListener('pointerleave',()=>{b.style.setProperty('--rx','0deg');b.style.setProperty('--ry','0deg');b.classList.remove('pressed')});
+    b.addEventListener('pointerdown',e=>{
+      b.classList.add('pressed');
+      const r=b.getBoundingClientRect();
+      const rp=document.createElement('span');rp.className='ripple';rp.style.left=(e.clientX-r.left)+'px';rp.style.top=(e.clientY-r.top)+'px';
+      b.appendChild(rp);setTimeout(()=>rp.remove(),700);
+    });
+    const release=()=>b.classList.remove('pressed');
+    b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);
+    b.addEventListener('click',e=>{
+      if(typeof state!=='undefined')state.burst=1;
+      if(reduceBtn)return;
+      const r=b.getBoundingClientRect(),cx=e.clientX||r.left+r.width/2,cy=e.clientY||r.top+r.height/2;
+      for(let i=0;i<14;i++){
+        const s=document.createElement('span');s.className='shard';
+        const a=Math.random()*Math.PI*2,d=40+Math.random()*70;
+        s.style.cssText=`left:${cx}px;top:${cy}px;background:${COLS[i%COLS.length]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-20}px;--dz:${(Math.random()*160-40)}px;--ax:${Math.random()};--ay:${Math.random()};--rot:${200+Math.random()*400}deg;animation-delay:${Math.random()*40}ms`;
+        document.body.appendChild(s);setTimeout(()=>s.remove(),1000);
+      }
+    });
+    b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),140)}});
+  });
+})();
+
+/* ================= 6DoF content + device tilt ================= */
+(function(){
+  const reduceUI=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // phones: tilt the device to steer
+  function onOri(e){if(e.gamma==null)return;state.mx=Math.max(-1,Math.min(1,e.gamma/30));state.my=Math.max(-1,Math.min(1,(e.beta-45)/30))}
+  addEventListener('deviceorientation',onOri);
+  addEventListener('pointerdown',function ask(){
+    if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().catch(()=>{});
+    removeEventListener('pointerdown',ask);
+  });
+  if(reduceUI)return;
+  // every section's content swings in 3D as it enters and leaves the screen
+  const wraps=[...document.querySelectorAll('main section > .wrap')];
+  let sm=0,sy=0;
+  function loop(){
+    const vh=innerHeight;sm+=(state.mx-sm)*.06;sy+=(state.my-sy)*.06;
+    wraps.forEach(w=>{
+      const r=w.getBoundingClientRect();let p=0;
+      if(r.top>vh*.5)p=(r.top-vh*.5)/vh;else if(r.bottom<vh*.5)p=(r.bottom-vh*.5)/vh;
+      p=Math.max(-1.2,Math.min(1.2,p));
+      w.style.transform=`rotateX(${-p*16+sy*-2}deg) rotateY(${sm*3}deg) rotateZ(${p*1.6}deg) translate3d(${sm*-8}px,0,${-Math.abs(p)*240}px)`;
+    });
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+/* ================= Three.js scene ================= */
+(function(){
+  const canvas=document.getElementById('stage');
+  let renderer;
+  try{ if(!window.THREE) throw 0; renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true}); }
+  catch(e){ canvas.remove(); document.body.insertAdjacentHTML('afterbegin','<div class="stage-fallback"></div>'); return; }
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  const scene=new THREE.Scene();
+  const BG=new THREE.Color(0x16131a).convertSRGBToLinear();scene.fog=new THREE.FogExp2(BG,.034);scene.background=BG;
+  const rig=new THREE.Group();scene.add(rig);
+  const cam=new THREE.PerspectiveCamera(42,1,.1,260);
+  cam.position.set(0,0,14);rig.add(cam);
+
+  scene.add(new THREE.AmbientLight(0xc8a8c0,.6));
+  const key=new THREE.DirectionalLight(0xffffff,1.15);key.position.set(5,8,6);rig.add(key);rig.add(key.target);
+  const rim=new THREE.PointLight(0x7fd8b0,2.4,40);rim.position.set(-6,-3,5);rig.add(rim);
+  const rim2=new THREE.PointLight(0xffd23f,1.4,40);rim2.position.set(6,-4,-3);rig.add(rim2);
+  const rim3=new THREE.PointLight(0xa99cf0,1.2,40);rim3.position.set(0,6,2);rig.add(rim3);
+
+  const root=new THREE.Group();rig.add(root);
+
+  /* ---------- rnd helpers ---------- */
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const C={protect:new THREE.Color(0xf6448b),build:new THREE.Color(0xa99cf0),automate:new THREE.Color(0xffd23f),accent:new THREE.Color(0x7fd8b0),dim:new THREE.Color(0x3a2f4a),white:new THREE.Color(0xfff1f6)};
+  const GROUPS=['protect','build','automate','protect','build','automate'];
+
+  /* ---------- formations: one per section ---------- */
+  const N=729;
+  const F=[]; // each: {pos:[V], col:(i,ctx)=>Color, scale:number}
+  // 0 HERO — exploded cloud of pieces
+  F.push({pos:Array.from({length:N},(_,i)=>{const r=2.2+rnd()*3.2,th=rnd()*6.283,ph=Math.acos(2*rnd()-1);return V(r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph)*.8,r*Math.sin(ph)*Math.sin(th))}),
+    col:i=>[C.protect,C.build,C.automate,C.accent][i%4],scale:.95});
+  // 1 PARTNER — pieces build a shopping bag
+  F.push({pos:Array.from({length:N},(_,i)=>{
+      if(i<512){const f=i<256?1:-1,j=i%256;return V((j%16-7.5)*.16,(Math.floor(j/16)-7.5)*.16-.3,f*.5)}
+      if(i<640){const k=i-512,sd=k<64?1:-1,m=k%64;return V(sd*1.24,(Math.floor(m/4)-7.5)*.16-.3,((m%4)-1.5)*.28)}
+      const k=i-640,a=(k%45)/44*Math.PI,zz=k<45?.12:-.12;return V(Math.cos(a)*.72,.95+Math.sin(a)*.75,zz)}),
+    col:i=>i<512?C.protect:i<640?C.build:C.automate,scale:.95});
+  // 2 SERVICES — six modules (one per service)
+  F.push({pos:Array.from({length:N},(_,i)=>{const c=i%6,j=Math.floor(i/6);return V(((c%3)-1)*1.55+(j%5-2)*.2,(c<3?.8:-.8)+(Math.floor(j/5)%5-2)*.2,(Math.floor(j/25)-2)*.2)}),
+    col:(i,ctx)=>{const c=i%6;const base=C[GROUPS[c]];if(ctx.cap<0)return base;return c===ctx.cap?C.white.clone().lerp(base,.35):base.clone().lerp(C.dim,.7)},scale:.85});
+  // 3 RESULTS — a rising bar chart
+  const BARS=[3,5,6,8,10,13],BSTART=[];{let acc=0;BARS.forEach(h=>{BSTART.push(acc);acc+=h*16})}
+  F.push({pos:Array.from({length:N},(_,i)=>{
+      if(i>=720){const a=(i-720)/9*6.283;return V(2.5*.95+Math.cos(a)*.35,-1.4+13*.2+.55+Math.sin(a)*.35,0)}
+      let b=0;while(b<5&&i>=BSTART[b+1])b++;const j=i-BSTART[b],c=j%16,lv=Math.floor(j/16);
+      return V((b-2.5)*.95+((c%4)-1.5)*.18,-1.4+lv*.2,(Math.floor(c/4)-1.5)*.18)}),
+    col:i=>{if(i>=720)return C.automate;let b=0;while(b<5&&i>=BSTART[b+1])b++;const k=b/5;return k<.5?C.build.clone().lerp(C.protect,k*2):C.protect.clone().lerp(C.automate,(k-.5)*2)},scale:.82});
+  // 4 MIGRATION — four nodes on a line
+  F.push({pos:Array.from({length:N},(_,i)=>{const k=i%4,j=Math.floor(i/4),m=166;if(j>=m){const fr=(j-m)/16;return V(-3.9+fr*7.8,0,0)}const y=1-2*(j+.5)/m,r=Math.sqrt(1-y*y),a=j*2.39996;return V((k-1.5)*2.6+Math.cos(a)*r*.8,y*.8,Math.sin(a)*r*.8)}),
+    col:i=>[C.build,C.protect,C.automate,C.accent][i%4],scale:.62});
+  // 5 WORK — orbit of client stores
+  F.push({pos:Array.from({length:N},(_,i)=>{const u=(i%27)/27*6.283,v=Math.floor(i/27)/27*6.283,R=2.7,r=.55;return V((R+r*Math.cos(v))*Math.cos(u),r*Math.sin(v),(R+r*Math.cos(v))*Math.sin(u))}),
+    col:i=>[C.protect,C.automate,C.build,C.protect,C.build,C.automate][Math.floor((i%27)/4.5)],scale:.75});
+  // 6 PRICING — three towers, one per plan
+  const TW=[6,9,14],TS=[0,150,375];
+  F.push({pos:Array.from({length:N},(_,i)=>{
+      if(i>=725){const a=(i-725)/4*6.283;return V(1.6+Math.cos(a)*.22,-1.6+14*.2+.4,Math.sin(a)*.22)}
+      const t=i<150?0:i<375?1:2,j=i-TS[t],c=j%25,lv=Math.floor(j/25);
+      return V((t-1)*1.6+((c%5)-2)*.19,-1.6+lv*.2,(Math.floor(c/5)-2)*.19)}),
+    col:i=>i>=725?C.white:[C.build,C.protect,C.automate][i<150?0:i<375?1:2],scale:.85});
+  // 7 FAQ — a globe for a distributed team
+  F.push({pos:Array.from({length:N},(_,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.39996;return V(Math.cos(a)*r*2.1,y*2.1,Math.sin(a)*r*2.1)}),
+    col:i=>{const y=i/N;return y<.33?C.automate:y<.66?C.protect:C.build},scale:.7});
+  // 8 CONTACT — "BC" in pieces, underlined
+  const GLY=['1111001111','1000110000','1000110000','1111010000','1000110000','1000110000','1111001111'],PIX=[];
+  GLY.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch==='1')PIX.push([c+(c>=5?1:0),r])}));
+  F.push({pos:Array.from({length:N},(_,i)=>{
+      const ppx=PIX.length*18;
+      if(i<ppx){const px=PIX[Math.floor(i/18)],l=i%18;return V((px[0]-5)*.45+((l%3)-1)*.15,(3-px[1])*.45+((Math.floor(l/3)%3)-1)*.15,(Math.floor(l/9)-.5)*.15)}
+      const k=i-ppx;return V(((k%27)-13)*.18,-2.2+(Math.floor(k/27)%5)*.12,0)}),
+    col:i=>i<PIX.length*18?(PIX[Math.floor(i/18)][0]<5?C.protect:C.automate):C.build,scale:.9});
+
+  // per-section placement of the whole formation (desktop / mobile)
+  const mobile=()=>innerWidth<980;
+  const L=[
+    ()=>mobile()?{x:0,y:-3.4,z:-3,s:.6,ry:0,rx:.2}:{x:3.8,y:-.1,z:-1,s:.85,ry:.3,rx:.25},
+    ()=>mobile()?{x:0,y:3.4,z:-5,s:.6,ry:.6,rx:.2}:{x:-.4,y:2.2,z:-5,s:.95,ry:.5,rx:.15},
+    ()=>mobile()?{x:0,y:3.4,z:-5,s:.5,ry:-.2,rx:.12}:{x:3.4,y:.3,z:0,s:.95,ry:-.32,rx:.12},
+    ()=>mobile()?{x:0,y:3.2,z:-6,s:.55,ry:-.3,rx:.1}:{x:3.6,y:-.2,z:-2,s:.95,ry:-.45,rx:.15},
+    ()=>mobile()?{x:0,y:3,z:-7,s:.55,ry:0,rx:.3}:{x:.6,y:.9,z:-9,s:.85,ry:0,rx:.3},
+    ()=>mobile()?{x:0,y:3.2,z:-7,s:.6,ry:0,rx:.9}:{x:0,y:2.7,z:-7,s:1,ry:0,rx:.95},
+    ()=>mobile()?{x:0,y:3.4,z:-7,s:.55,ry:-.3,rx:.1}:{x:3.8,y:1.6,z:-7,s:.75,ry:-.45,rx:.1},
+    ()=>mobile()?{x:0,y:3.4,z:-7,s:.55,ry:0,rx:.2}:{x:-4.6,y:-3.6,z:-7,s:.75,ry:0,rx:.2},
+    ()=>mobile()?{x:0,y:3.6,z:-8,s:.55,ry:0,rx:0}:{x:4.2,y:.2,z:-5,s:.95,ry:-.35,rx:0},
+  ];
+
+  /* ---------- the pieces (instanced) ---------- */
+  const pieceG=new THREE.BoxGeometry(.2,.2,.2);
+  const pieceM=new THREE.MeshStandardMaterial({roughness:.35,metalness:.45,emissive:0x1a0d18,emissiveIntensity:1});
+  const pieces=new THREE.InstancedMesh(pieceG,pieceM,N);
+  pieces.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  root.add(pieces);
+  // a few large frames that outline the pieces' current shape
+  const P=Array.from({length:N},()=>({d:rnd(),arc:V(rnd()-.5,rnd()-.5,rnd()-.5).normalize().multiplyScalar(1+rnd()*2.2),rot:V(rnd()*6,rnd()*6,rnd()*6),spin:V(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(4),sz:.6+rnd()*.8}));
+  const dummy=new THREE.Object3D(),pa=new THREE.Vector3(),colA=new THREE.Color(),colB=new THREE.Color();
+  for(let i=0;i<N;i++)pieces.setColorAt(i,F[0].col(i,state));
+
+  /* ---------- the world: a tunnel the camera flies through ---------- */
+  const D=16, SECTIONS=9, LEN=D*(SECTIONS-1)+40;           // world units per section
+  const world=new THREE.Group();scene.add(world);
+  const PAL=[0xf6448b,0xa99cf0,0xffd23f,0x7fd8b0];
+  const big=innerWidth<700?.75:1;
+  // tunnel frames: hexagons and squares you pass through
+  const frames=[];
+  for(let z=10,i=0;z>-LEN;z-=7,i++){
+    const hex=i%2===0;
+    const g=new THREE.TorusGeometry(hex?10.5:12,hex?.03:.02,4,hex?6:4);
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:PAL[i%4],transparent:true,opacity:.35,fog:true}));
+    m.position.z=z;m.rotation.z=hex?0:Math.PI/4;m.userData={base:m.rotation.z,dir:i%2?1:-1};world.add(m);frames.push(m);
+  }
+  // floating shapes all through the tunnel
+  const GEOS=[()=>new THREE.IcosahedronGeometry(1.2*big,0),()=>new THREE.TorusKnotGeometry(.8*big,.24*big,100,12),()=>new THREE.OctahedronGeometry(1.1*big,0),
+    ()=>new THREE.DodecahedronGeometry(1.1*big,0),()=>new THREE.TorusGeometry(1*big,.16*big,12,48),()=>new THREE.TetrahedronGeometry(1.2*big,0),
+    ()=>new THREE.ConeGeometry(.85*big,1.7*big,6),()=>new THREE.CylinderGeometry(.75*big,.75*big,1.5*big,6),()=>new THREE.BoxGeometry(1.4*big,1.4*big,1.4*big)];
+  const shapes=[];
+  const nShapes=innerWidth<700?26:44;
+  for(let i=0;i<nShapes;i++){
+    const geo=GEOS[i%GEOS.length](),c=PAL[i%4];
+    const g=new THREE.Group();
+    g.add(new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({color:0x21182a,metalness:.3,roughness:.15,clearcoat:1,transparent:true,opacity:.35,emissive:c,emissiveIntensity:.1})));
+    g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,20),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.6})));
+    const a=rnd()*Math.PI*2,r=5.5+rnd()*5;
+    g.position.set(Math.cos(a)*r*1.25,Math.sin(a)*r*.75,8-rnd()*LEN);
+    const sc=.6+rnd()*1.1;g.scale.setScalar(sc);
+    g.userData={spin:V(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(1.2),bob:rnd()*6,y:g.position.y};
+    world.add(g);shapes.push(g);
+  }
+  // data streams: light streaks running along the tunnel
+  const nStreak=innerWidth<700?70:140,sp=new Float32Array(nStreak*6),streakData=[];
+  for(let i=0;i<nStreak;i++){const a=rnd()*Math.PI*2,r=4+rnd()*8;streakData.push({x:Math.cos(a)*r*1.3,y:Math.sin(a)*r*.8,z:10-rnd()*LEN,l:1.5+rnd()*4,v:6+rnd()*14})}
+  const streakGeo=new THREE.BufferGeometry();streakGeo.setAttribute('position',new THREE.BufferAttribute(sp,3));
+  const streaks=new THREE.LineSegments(streakGeo,new THREE.LineBasicMaterial({color:0xf9a8c9,transparent:true,opacity:.45,blending:THREE.AdditiveBlending}));
+  world.add(streaks);
+  // binary particle field filling the tunnel
+  function glyph(ch){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.font='600 46px JetBrains Mono, monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,32,34);return new THREE.CanvasTexture(c)}
+  const fields=[];
+  ['0','1'].forEach((ch,k)=>{
+    const n=innerWidth<700?700:1500,pos=new Float32Array(n*3);
+    for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,r=3+rnd()*15;pos[i*3]=Math.cos(a)*r*1.3;pos[i*3+1]=Math.sin(a)*r*.8;pos[i*3+2]=14-rnd()*(LEN+20)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    const p=new THREE.Points(g,new THREE.PointsMaterial({size:.3,map:glyph(ch),transparent:true,opacity:.5,depthWrite:false,color:k?0xf9a8c9:0xb8b2c0,blending:THREE.AdditiveBlending}));
+    world.add(p);fields.push(p);
+  });
+  // floor and ceiling lattices running the full length
+  const grids=[-8.2,7].map((y,i)=>{const g=new THREE.GridHelper(LEN+60,Math.round((LEN+60)/2),0x3a2340,0x241a2c);g.scale.x=.5;g.position.set(0,y,-LEN/2+10);g.material.transparent=true;g.material.opacity=i?.12:.28;world.add(g);return g});
+
+  /* ---------- tesseracts: 4D hypercubes rotating through the 4th dimension ---------- */
+  const TV=[];for(let i=0;i<16;i++)TV.push([(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1,(i&8)?1:-1]);
+  const TE=[];for(let i=0;i<16;i++)for(let j=i+1;j<16;j++){const d=i^j;if((d&(d-1))===0)TE.push([i,j])}
+  const tesseracts=[];
+  for(let k=0;k<SECTIONS;k++){
+    const pos=new Float32Array(TE.length*6),geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    const c=PAL[k%4];
+    const lines=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.85}));
+    const nodes=new THREE.InstancedMesh(new THREE.SphereGeometry(.09,10,10),new THREE.MeshBasicMaterial({color:0xfff1f6}),16);
+    const g=new THREE.Group();g.add(lines,nodes);
+    const side=k%2?1:-1;g.position.set(side*(innerWidth<700?5:8.5),(k%3-1)*2.2,-k*D-9);g.scale.setScalar(1.25*big);
+    g.userData={pos,geo,nodes,ph:k*1.3};world.add(g);tesseracts.push(g);
+  }
+  const t4=new THREE.Matrix4(),tmpV=new THREE.Vector3();
+  function updateTesseract(g,a){
+    const u=g.userData,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(a*.7),sb=Math.sin(a*.7),P3=[];
+    for(const v of TV){
+      let [x,y,z,w]=v;
+      let x1=x*ca-w*sa,w1=x*sa+w*ca;              // XW rotation
+      let y1=y*cb-w1*sb,w2=y*sb+w1*cb;            // YW rotation
+      const k=1.6/(2.6-w2);                       // 4D → 3D perspective
+      P3.push([x1*k,y1*k,z*k]);
+    }
+    TE.forEach(([i,j],e)=>u.pos.set([...P3[i],...P3[j]],e*6));u.geo.attributes.position.needsUpdate=true;
+    P3.forEach((p,i)=>{t4.makeTranslation(p[0],p[1],p[2]);u.nodes.setMatrixAt(i,t4)});u.nodes.instanceMatrix.needsUpdate=true;
+  }
+
+  /* ---------- data city: towers on the tunnel floor ---------- */
+  const COLS=innerWidth<700?15:29,ROWSTEP=1.7,ROWS=Math.floor((LEN+20)/ROWSTEP);
+  const city=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,1,.6),new THREE.MeshStandardMaterial({roughness:.5,metalness:.6,emissive:0x060306}),COLS*ROWS);
+  city.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const cityXZ=[];
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const x=(c-(COLS-1)/2)*1,z=14-r*ROWSTEP;cityXZ.push([x,z,rnd()]);
+    const col=new THREE.Color(PAL[(c+r)%3]).lerp(new THREE.Color(0x1a1420),.78+rnd()*.17);city.setColorAt(cityXZ.length-1,col);
+  }
+  {const d=new THREE.Object3D();cityXZ.forEach(([x,z,r],i)=>{const h=.2+r*.8;d.position.set(x,-8.2+h/2,z);d.scale.set(1,h,1);d.updateMatrix();city.setMatrixAt(i,d.matrix)})}
+  world.add(city);
+
+  /* ---------- plexus network around the camera ---------- */
+  const NN=innerWidth<700?70:140,net=[];
+  for(let i=0;i<NN;i++)net.push({p:V((rnd()-.5)*26,(rnd()-.5)*15,-10+rnd()*14),v:V(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(.35)});
+  const MAXSEG=NN*8,netPos=new Float32Array(MAXSEG*6),netCol=new Float32Array(MAXSEG*6);
+  const netGeo=new THREE.BufferGeometry();netGeo.setAttribute('position',new THREE.BufferAttribute(netPos,3));netGeo.setAttribute('color',new THREE.BufferAttribute(netCol,3));
+  const netLines=new THREE.LineSegments(netGeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false}));
+  const netPtsPos=new Float32Array(NN*3),netPtsGeo=new THREE.BufferGeometry();netPtsGeo.setAttribute('position',new THREE.BufferAttribute(netPtsPos,3));
+  const netPts=new THREE.Points(netPtsGeo,new THREE.PointsMaterial({color:0xffd23f,size:.09,transparent:true,opacity:.9}));
+  const netGroup=new THREE.Group();netGroup.add(netLines,netPts);rig.add(netGroup);
+  const netC=new THREE.Color(0x7fd8b0);
+
+  /* ---------- satellites: shards orbiting the formation ---------- */
+  const NS=180,sats=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.07,0),new THREE.MeshStandardMaterial({color:0xfff1f6,emissive:0x7fd8b0,emissiveIntensity:.8,metalness:.6,roughness:.3}),NS);
+  sats.instanceMatrix.setUsage(THREE.DynamicDrawUsage);root.add(sats);
+  const satData=Array.from({length:NS},(_,i)=>({o:i%3,a:rnd()*6.283,r:4.6+(i%3)*.8+rnd()*.3,s:.25+rnd()*.25}));
+  const orbitTilt=[new THREE.Euler(1.2,0,.2),new THREE.Euler(.3,.9,0),new THREE.Euler(-.8,.4,1.1)].map(e=>new THREE.Matrix4().makeRotationFromEuler(e));
+
+  // orbit rings
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(4.6,.008,6,200),new THREE.MeshBasicMaterial({color:0x7fd8b0,transparent:true,opacity:.3}));
+  ring.rotation.x=Math.PI/2.3;root.add(ring);
+  const ring2=new THREE.Mesh(new THREE.TorusGeometry(5.4,.005,6,200),new THREE.MeshBasicMaterial({color:0xa99cf0,transparent:true,opacity:.18}));
+  ring2.rotation.set(Math.PI/1.8,.4,0);root.add(ring2);
+
+  let composer=null,bloom=null;
+  if(THREE.EffectComposer&&THREE.UnrealBloomPass&&!reduce){
+    composer=new THREE.EffectComposer(renderer);
+    composer.addPass(new THREE.RenderPass(scene,cam));
+    bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),innerWidth<700?.45:.55,.4,.82);
+    composer.addPass(bloom);
+    if(THREE.GammaCorrectionShader)composer.addPass(new THREE.ShaderPass(THREE.GammaCorrectionShader));
+  }
+  function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+    if(composer){composer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1:1.5));composer.setSize(w,h)}}
+  addEventListener('resize',resize);resize();
+
+  const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  let t0=performance.now(),sf=state.f,prevSf=state.f,vel=0,glow=new Float32Array(6);
+  const ray=new THREE.Raycaster(),mouseNDC=new THREE.Vector2(),inv=new THREE.Matrix4(),lr=new THREE.Ray(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),0),hit=new THREE.Vector3();
+  const hudSec=document.getElementById('hudSec'),hudPos=document.getElementById('hudPos'),hudRot=document.getElementById('hudRot'),hudVel=document.getElementById('hudVel');
+  const NAMES=[...document.querySelectorAll('main section')].map(s=>s.id.toUpperCase());let hudT=0;
+  const sgn=(n,d=2)=>(n>=0?'+':'')+n.toFixed(d);
+
+  function frame(now){
+    const dt=Math.min(.05,(now-t0)/1000);t0=now;const t=now/1000;
+    // smoothed scroll position in "section units" — everything below is driven by it
+    sf=lerp(sf,state.f,1-Math.pow(.004,dt));
+    const k0=clamp(Math.floor(sf),0,F.length-1),k1=clamp(k0+1,0,F.length-1),fr=clamp(sf-k0);
+    const A=F[k0],B=F[k1];
+    // whole-group placement, plus a twist that only exists mid-transition
+    const la=L[k0](),lb=L[k1](),ef=ease(fr),tw=Math.sin(fr*Math.PI);
+    root.position.set(lerp(la.x,lb.x,ef),lerp(la.y,lb.y,ef),lerp(la.z,lb.z,ef));
+    root.scale.setScalar(lerp(la.s,lb.s,ef)*(1+tw*.08));
+    const idle=(k0===0&&fr<.3)||(k0===7&&fr<.3)?t*.15:0;
+    root.rotation.y=lerp(la.ry,lb.ry,ef)+tw*.9+state.mx*.3+(reduce?0:idle);
+    root.rotation.x=lerp(la.rx,lb.rx,ef)+tw*.25+state.my*.15;
+    // per-capability glow
+    for(let c=0;c<6;c++)glow[c]=lerp(glow[c],state.cap===c?1:0,1-Math.pow(.01,dt));
+
+    state.burst*=Math.pow(.03,dt);const kick=reduce?0:state.burst*Math.sin(state.burst*Math.PI);
+    // where the cursor hits the formation's plane, in the formation's own coordinates
+    let mp=null;
+    if(state.hover&&!reduce){
+      ray.setFromCamera(mouseNDC.set(state.mx,-state.my),cam);
+      inv.copy(root.matrixWorld).invert();
+      lr.copy(ray.ray).applyMatrix4(inv);
+      if(lr.intersectPlane(plane,hit))mp=hit;
+    }
+    for(let i=0;i<N;i++){
+      const p=P[i];
+      // each piece leaves at its own moment → pieces stream between shapes
+      const ti=ease(clamp((fr-p.d*.4)/.6));
+      const fly=Math.sin(ti*Math.PI);
+      pa.copy(A.pos[i]).lerp(B.pos[i],ti).addScaledVector(p.arc,fly*1.6);
+      // gentle breathing at rest
+      if(!reduce){pa.y+=Math.sin(t*1.3+i*.37)*.025;if(k0===0&&ti<.5)pa.addScaledVector(p.arc,Math.sin(t*.6+i)*.12*(1-ti*2))}
+      // capability module pop-out
+      if(k0===2||k1===2){const w=k0===2?1-ti:ti;const c=i%6;if(glow[c]>.01)pa.z+=glow[c]*.8*w}
+      if(kick>.001)pa.addScaledVector(p.arc,kick*.9);
+      if(mp){const dx=pa.x-mp.x,dy=pa.y-mp.y,d=Math.hypot(dx,dy);if(d<1.4&&d>1e-4){const f=(1.4-d)/1.4;pa.x+=dx/d*f*.9;pa.y+=dy/d*f*.9;pa.z+=f*.8}}
+      dummy.position.copy(pa);
+      const loose=(k0===0?1-ti:0)+fly;
+      dummy.rotation.set(p.rot.x*loose+(reduce?0:t*p.spin.x*.15*loose),p.rot.y*loose+(reduce?0:t*p.spin.y*.15*loose),p.rot.z*loose);
+      const sa=A.scale*(k0===0?p.sz:1),sb=B.scale*(k1===0?p.sz:1);
+      dummy.scale.setScalar(lerp(sa,sb,ti)*(1-fly*.35));
+      dummy.updateMatrix();pieces.setMatrixAt(i,dummy.matrix);
+      colA.copy(A.col(i,state));colB.copy(B.col(i,state));colA.lerp(colB,ti);
+      pieces.setColorAt(i,colA);
+    }
+    pieces.instanceMatrix.needsUpdate=true;pieces.instanceColor.needsUpdate=true;
+
+    // ---- 6 degrees of freedom: rig moves on x/y/z and turns on pitch/yaw/roll ----
+    vel=lerp(vel,(sf-prevSf)/Math.max(dt,.001),.08);prevSf=sf;
+    const v=clamp(vel,-3,3);
+    const mx=state.mx,my=state.my;
+    const sway=reduce?0:1;
+    // translation
+    rig.position.x=lerp(rig.position.x,Math.sin(sf*1.1)*1.4*sway+mx*.9,.08);
+    rig.position.y=lerp(rig.position.y,Math.cos(sf*.8)*.7*sway-my*.6,.08);
+    rig.position.z=-sf*D;
+    // rotation
+    rig.rotation.y=lerp(rig.rotation.y,-mx*.2+Math.sin(sf*.9)*.12*sway,.08);     // yaw
+    rig.rotation.x=lerp(rig.rotation.x,my*.12-v*.03*sway,.08);                     // pitch
+    rig.rotation.z=lerp(rig.rotation.z,(Math.sin(sf*1.3)*.08-v*.06)*sway+mx*.05,.08); // roll
+    const sy=sf;
+    frames.forEach((m,i)=>{m.rotation.z=m.userData.base+sy*.35*m.userData.dir+t*.03*m.userData.dir;
+      const dz=m.position.z-rig.position.z;m.material.opacity=clamp(.45-Math.abs(dz-4)/60,0,.45)+(Math.abs(dz-8)<4?.25*state.burst:0)});
+    shapes.forEach(g=>{const u=g.userData;g.rotation.x+=u.spin.x*dt*(1+Math.abs(v));g.rotation.y+=u.spin.y*dt*(1+Math.abs(v));g.rotation.z+=u.spin.z*dt*.5;
+      g.position.y=u.y+(reduce?0:Math.sin(t*.5+u.bob)*.35)});
+    streakData.forEach((d,i)=>{if(!reduce)d.z+=d.v*dt*(1+Math.abs(v)*2);if(d.z>rig.position.z+16)d.z-=LEN;sp.set([d.x,d.y,d.z,d.x,d.y,d.z+d.l*(1+Math.abs(v))],i*6)});
+    streakGeo.attributes.position.needsUpdate=true;
+    ring.rotation.z=sy*.8+t*.05;ring2.rotation.z=-sy*.6-t*.04;
+    ring.material.opacity=.12+tw*.25;
+    fields.forEach((f,i)=>{f.rotation.z=sy*(i?.06:-.05)});
+    // tesseracts rotate through 4D; faster when you scroll
+    tesseracts.forEach(g=>{g.userData.ph+=dt*(.45+Math.abs(v)*.8);updateTesseract(g,g.userData.ph);g.rotation.y+=dt*.15;g.rotation.x=Math.sin(t*.3+g.userData.ph)*.3});
+    // data city: wave of heights rolling along the tunnel, surging with speed
+    const near=rig.position.z;
+    for(let i=0;i<cityXZ.length;i++){
+      const [x,z,r]=cityXZ[i];
+      if(z>near+30||z<near-120){continue}
+      const h=.1+r*.4+Math.max(0,Math.sin(x*.55+t*1.2)+Math.cos(z*.35-t*1.6+sf*2))*(.55+Math.abs(v)*.6)+(Math.abs(x)>6?(Math.abs(x)-6)*.35*r:0);
+      dummy.position.set(x,-8.2+h/2,z);dummy.rotation.set(0,0,0);dummy.scale.set(1,h,1);dummy.updateMatrix();city.setMatrixAt(i,dummy.matrix);
+    }
+    city.instanceMatrix.needsUpdate=true;
+    // plexus: drift nodes, connect neighbours
+    let seg=0;
+    for(let i=0;i<NN;i++){const n=net[i];if(!reduce)n.p.addScaledVector(n.v,dt*(1+Math.abs(v)));
+      if(n.p.x<-13||n.p.x>13)n.v.x*=-1;if(n.p.y<-7.5||n.p.y>7.5)n.v.y*=-1;if(n.p.z<-10||n.p.z>4)n.v.z*=-1;netPtsPos.set([n.p.x,n.p.y,n.p.z],i*3)}
+    for(let i=0;i<NN&&seg<MAXSEG;i++)for(let j=i+1;j<NN&&seg<MAXSEG;j++){
+      const a=net[i].p,b=net[j].p,d=a.distanceTo(b);
+      if(d<3.4){const f=(1-d/3.4)*(.6+state.burst);netPos.set([a.x,a.y,a.z,b.x,b.y,b.z],seg*6);
+        netCol.set([netC.r*f,netC.g*f,netC.b*f,netC.r*f,netC.g*f,netC.b*f],seg*6);seg++}}
+    netGeo.setDrawRange(0,seg*2);netGeo.attributes.position.needsUpdate=true;netGeo.attributes.color.needsUpdate=true;netPtsGeo.attributes.position.needsUpdate=true;
+    // satellites
+    satData.forEach((d,i)=>{d.a+=dt*d.s*(1+Math.abs(v)*1.5);tmpV.set(Math.cos(d.a)*d.r,0,Math.sin(d.a)*d.r).applyMatrix4(orbitTilt[d.o]);
+      dummy.position.copy(tmpV);dummy.rotation.set(t*2+i,t*1.5,0);dummy.scale.setScalar(1);dummy.updateMatrix();sats.setMatrixAt(i,dummy.matrix)});
+    sats.instanceMatrix.needsUpdate=true;
+    if(bloom)bloom.strength=(innerWidth<700?.45:.55)+state.burst*.7+Math.abs(v)*.1;
+    // HUD readout (10×/s)
+    if((hudT+=dt)>.1&&hudSec){hudT=0;const k=Math.round(sf);
+      hudSec.textContent=String(k).padStart(2,'0')+' · '+(NAMES[k]||'');
+      hudPos.textContent=`${sgn(rig.position.x)} ${sgn(rig.position.y)} ${sgn(rig.position.z,1)}`;
+      const dg=r=>sgn(r*57.2958,1)+'°';hudRot.textContent=`${dg(rig.rotation.x)} ${dg(rig.rotation.y)} ${dg(rig.rotation.z)}`;
+      hudVel.style.width=Math.min(100,Math.abs(v)*45)+'%'}
+    cam.position.x=lerp(cam.position.x,mx*.4,.05);
+    cam.position.y=lerp(cam.position.y,-my*.3,.05);
+    cam.fov=lerp(cam.fov,42+Math.abs(v)*4,.08);cam.updateProjectionMatrix();
+    if(composer)composer.render();else renderer.render(scene,cam);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
